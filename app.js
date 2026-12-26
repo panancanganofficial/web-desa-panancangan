@@ -36,8 +36,8 @@
   // Dynamic stats (Beranda)
   const statUmkmCount = document.getElementById("statUmkmCount");
   const statNewsCount = document.getElementById("statNewsCount");
-  if (statUmkmCount) statUmkmCount.textContent = getUmkmList().length + "+";
-  if (statNewsCount) statNewsCount.textContent = String(getNewsList().length);
+  if (statUmkmCount && typeof getUmkmList === "function") statUmkmCount.textContent = getUmkmList().length + "+";
+  if (statNewsCount && typeof getNewsList === "function") statNewsCount.textContent = String(getNewsList().length);
 
   // Placeholder SVG
   const photoIconSVG = `
@@ -465,14 +465,229 @@
       .join("");
   }
 
-  applyInfoMap(getInfoMap());
-  renderOrgChart();
-  renderUmkm();
-  renderNews();
-  renderArticleDetail();
+  if (typeof getInfoMap === "function") applyInfoMap(getInfoMap());
+  if (typeof getStrukturList === "function") renderOrgChart();
+  if (typeof getUmkmList === "function") renderUmkm();
+  if (typeof getNewsList === "function") {
+    renderNews();
+    renderArticleDetail();
+  }
+
+  // ---------- Lightbox Zoom & Geser Foto (Full-Screen) ----------
+  (function initPhotoLightbox() {
+    const style = document.createElement("style");
+    style.textContent = `
+      .hero-photo img, .member-photo img, .article-hero-img, .org-avatar img, .card-photo img {
+        cursor: zoom-in;
+      }
+      .lb-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: rgba(20, 10, 16, 0.94);
+        backdrop-filter: blur(6px);
+        display: none; flex-direction: column;
+        user-select: none; -webkit-user-select: none;
+      }
+      .lb-overlay.open { display: flex; }
+      .lb-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 20px; background: rgba(0, 0, 0, 0.35); color: #fff;
+        z-index: 2;
+      }
+      .lb-caption {
+        font-size: 14px; font-weight: 700; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap;
+      }
+      .lb-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .lb-btn {
+        border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12);
+        color: #fff; border-radius: 999px; padding: 6px 13px; font-size: 14px;
+        font-weight: 700; cursor: pointer; font-family: inherit;
+      }
+      .lb-btn:hover { background: #c94b7c; border-color: #c94b7c; }
+      .lb-stage {
+        flex: 1; position: relative; overflow: hidden;
+        display: flex; align-items: center; justify-content: center;
+        touch-action: none; cursor: grab;
+      }
+      .lb-stage.dragging { cursor: grabbing; }
+      .lb-stage img {
+        max-width: 92vw; max-height: 82vh; border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+        transform-origin: center center;
+        transition: transform 0.08s ease-out;
+        pointer-events: none;
+      }
+      .lb-stage.dragging img { transition: none; }
+      .lb-hint {
+        text-align: center; color: rgba(255,255,255,0.7);
+        font-size: 12px; padding: 8px 16px 14px;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const overlay = document.createElement("div");
+    overlay.className = "lb-overlay";
+    overlay.innerHTML = `
+      <div class="lb-bar">
+        <div class="lb-caption" id="lbCaption">Foto</div>
+        <div class="lb-controls">
+          <button type="button" class="lb-btn" id="lbZoomOut" aria-label="Perkecil">−</button>
+          <button type="button" class="lb-btn" id="lbReset" aria-label="Reset zoom">100%</button>
+          <button type="button" class="lb-btn" id="lbZoomIn" aria-label="Perbesar">+</button>
+          <button type="button" class="lb-btn" id="lbClose" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div class="lb-stage" id="lbStage">
+        <img id="lbImg" alt="Preview foto" />
+      </div>
+      <div class="lb-hint">Geser untuk menggerakkan foto • Scroll / cubit / tombol + − untuk zoom</div>
+    `;
+    document.body.appendChild(overlay);
+
+    const lbImg = document.getElementById("lbImg");
+    const lbCaption = document.getElementById("lbCaption");
+    const lbStage = document.getElementById("lbStage");
+    const lbReset = document.getElementById("lbReset");
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    function applyTransform() {
+      scale = Math.min(4, Math.max(0.75, scale));
+      lbImg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      lbReset.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function resetView() {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      applyTransform();
+    }
+
+    function openLightbox(src, caption) {
+      lbImg.src = src;
+      lbCaption.textContent = caption || "Foto";
+      resetView();
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      overlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("lbZoomIn").addEventListener("click", () => {
+      scale += 0.35;
+      applyTransform();
+    });
+    document.getElementById("lbZoomOut").addEventListener("click", () => {
+      scale -= 0.35;
+      if (scale <= 1) { tx = 0; ty = 0; }
+      applyTransform();
+    });
+    lbReset.addEventListener("click", resetView);
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+
+    // Wheel zoom (desktop)
+    lbStage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      scale += e.deltaY < 0 ? 0.2 : -0.2;
+      if (scale <= 1) { tx = 0; ty = 0; }
+      applyTransform();
+    }, { passive: false });
+
+    // Double-click toggle zoom
+    lbStage.addEventListener("dblclick", () => {
+      if (scale > 1.1) {
+        resetView();
+      } else {
+        scale = 2.2;
+        applyTransform();
+      }
+    });
+
+    // Mouse drag
+    lbStage.addEventListener("mousedown", (e) => {
+      if (e.target === lbStage && scale <= 1) {
+        closeLightbox();
+        return;
+      }
+      isDragging = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+      lbStage.classList.add("dragging");
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      applyTransform();
+    });
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+      lbStage.classList.remove("dragging");
+    });
+
+    // Touch drag + pinch zoom (HP)
+    function touchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+    lbStage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        isDragging = false;
+        pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = scale;
+      } else if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX - tx;
+        startY = e.touches[0].clientY - ty;
+        lbStage.classList.add("dragging");
+      }
+    }, { passive: true });
+    lbStage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = touchDist(e.touches[0], e.touches[1]);
+        scale = pinchStartScale * (dist / pinchStartDist);
+        applyTransform();
+      } else if (e.touches.length === 1 && isDragging) {
+        e.preventDefault();
+        tx = e.touches[0].clientX - startX;
+        ty = e.touches[0].clientY - startY;
+        applyTransform();
+      }
+    }, { passive: false });
+    lbStage.addEventListener("touchend", () => {
+      isDragging = false;
+      pinchStartDist = 0;
+      lbStage.classList.remove("dragging");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlay.classList.contains("open")) closeLightbox();
+    });
+
+    // Delegated click listener for ALL zoomable photos (Beranda, Profil, UMKM, Berita, Detail Berita, Pengembang)
+    const selector = ".hero-photo img, .member-photo img, .article-hero-img, .org-avatar img, .card-photo img";
+    document.addEventListener("click", (e) => {
+      const img = e.target.closest(selector);
+      if (!img || !img.src) return;
+      e.preventDefault();
+      openLightbox(img.src, img.alt || "Foto");
+    });
+  })();
 
   // Jika URL CSV Google Sheets / Apps Script sudah diisi di data.js, muat data live otomatis
   async function syncFromGoogleSheets() {
+    if (typeof GOOGLE_SHEETS_CONFIG === "undefined") return;
     // 1. Coba muat Struktur & Info terbaru langsung via Apps Script JSON (tanpa delay cache CSV)
     try {
       if (typeof fetchRemoteAllFromScript === "function") {
