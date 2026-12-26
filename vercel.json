@@ -1,3 +1,7 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/assets/tim/:file", "destination": "/:file" },
+    { "source": "/assets/:file", "destination": "/:file" }
+  ]
 }
