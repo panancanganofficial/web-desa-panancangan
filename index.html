@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda — Desa Panancangan, Kec. Cibadak, Kab. Lebak</title>
+  <meta name="description" content="Portal informasi resmi Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak, Banten. Profil desa, katalog UMKM lokal, berita kegiatan, dan layanan kontak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
+            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
+            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
+            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
+            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
+            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
+            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Desa Panancangan</strong>
+          <span>Kec. Cibadak • Kab. Lebak</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">Beranda</a></li>
+          <li><a href="profil.html">Profil Desa</a></li>
+          <li><a href="umkm.html">UMKM</a></li>
+          <li><a href="berita.html">Berita Desa</a></li>
+          <li><a href="pengembang.html">Pengembang</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="kontak.html" class="btn btn-outline btn-sm">Hubungi Desa</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi">☰</button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobileNav">
+      <a href="index.html">Beranda</a>
+      <a href="profil.html">Profil Desa</a>
+      <a href="umkm.html">UMKM</a>
+      <a href="berita.html">Berita Desa</a>
+      <a href="pengembang.html">Pengembang</a>
+      <a href="kontak.html">Kontak</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="badge">Portal Resmi Masyarakat Desa</span>
+          <h1>Selamat Datang di <br /><span class="accent">Desa Panancangan</span></h1>
+          <p>
+            Kecamatan Cibadak, Kabupaten Lebak, Provinsi Banten (Kode Pos <strong>42357</strong>).
+            Pusat informasi pemerintahan desa, layanan masyarakat, etalase UMKM warga, serta kabar kegiatan terkini di Desa Panancangan.
+          </p>
+          <div class="hero-buttons">
+            <a href="profil.html" class="btn btn-primary">Jelajahi Profil Desa</a>
+            <a href="umkm.html" class="btn btn-outline">Lihat UMKM Desa</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-photo">
+            <img
+              data-info-img="foto_utama"
+              src="assets/hero-desa.jpg"
+              alt="Hamparan sawah dan suasana pedesaan hijau di Kabupaten Lebak, Banten"
+              loading="eager"
+            />
+          </div>
+          <div class="hero-caption">
+            <div>
+              <strong>Kecamatan Cibadak • Kabupaten Lebak</strong>
+              <span>Kode Wilayah Kemendagri: 36.02.18.2003</span>
+            </div>
+            <span class="badge badge-white">42357</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section" aria-label="Ringkasan Data Desa">
+      <div class="container stats-grid">
+        <div class="stat-card">
+          <div class="num">42357</div>
+          <div class="label">Kode Pos Wilayah</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">4+</div>
+          <div class="label">Kampung Wilayah</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statUmkmCount">4+</div>
+          <div class="label">Produk UMKM Desa</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statNewsCount">4</div>
+          <div class="label">Berita &amp; Pengumuman</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header-center">
+          <span class="badge">Jelajahi Layanan</span>
+          <h2>Informasi Desa Panancangan</h2>
+          <p class="section-sub">Akses profil pemerintahan, potensi ekonomi lokal, kabar kegiatan, dan saluran layanan warga.</p>
+        </div>
+
+        <div class="quick-nav-grid">
+          <a href="profil.html" class="quick-card">
+            <div class="icon-box" aria-hidden="true">🏛️</div>
+            <h3>Profil Desa</h3>
+            <p>Identitas wilayah, struktur pemerintahan desa, fasilitas pendidikan &amp; kesehatan, serta visi misi.</p>
+            <span class="go">Buka profil →</span>
+          </a>
+
+          <a href="umkm.html" class="quick-card">
+            <div class="icon-box" aria-hidden="true">🛍️</div>
+            <h3>UMKM Desa</h3>
+            <p>Etalase produk usaha warga Desa Panancangan lengkap dengan pemesanan langsung via WhatsApp.</p>
+            <span class="go">Buka etalase →</span>
+          </a>
+
+          <a href="berita.html" class="quick-card">
+            <div class="icon-box" aria-hidden="true">📰</div>
+            <h3>Berita Desa</h3>
+            <p>Kabar kegiatan masyarakat, agenda pemerintahan, dan pengumuman resmi terbaru.</p>
+            <span class="go">Baca berita →</span>
+          </a>
+
+          <a href="kontak.html" class="quick-card">
+            <div class="icon-box" aria-hidden="true">📍</div>
+            <h3>Kontak &amp; Lokasi</h3>
+            <p>Alamat kantor desa, peta lokasi Google Maps, jam operasional, dan form aspirasi warga.</p>
+            <span class="go">Hubungi kami →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-blush">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="title-group">
+            <span class="badge">Etalase Warga</span>
+            <h2>Produk UMKM Pilihan</h2>
+            <p class="section-sub">Dukung perekonomian lokal dengan membeli produk langsung dari pelaku usaha desa.</p>
+          </div>
+          <a href="umkm.html" class="btn btn-outline btn-sm">Semua Produk UMKM →</a>
+        </div>
+
+        <div class="cards-grid" id="umkmGrid" data-limit="3"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="title-group">
+            <span class="badge">Kabar Terkini</span>
+            <h2>Berita Terbaru Desa</h2>
+            <p class="section-sub">Informasi dan dokumentasi kegiatan terbaru di lingkungan Desa Panancangan.</p>
+          </div>
+          <a href="berita.html" class="btn btn-primary btn-sm">Semua Berita →</a>
+        </div>
+
+        <div class="cards-grid" id="newsGrid" data-limit="3"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
+      <span>Portal Resmi Informasi Masyarakat • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Tutup popup">×</button>
+      <div class="news-meta">
+        <span class="badge" id="modalCategory">Kategori</span>
+        <span class="news-date" id="modalDate">Tanggal</span>
+      </div>
+      <h3 id="modalTitle">Judul Berita</h3>
+      <div id="modalImageWrap" style="display:none;">
+        <img id="modalImage" alt="Foto berita" style="width:100%; border-radius:16px; max-height:280px; object-fit:cover; border:1px solid var(--border);" />
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div id="modalUmkmCta" style="display:none; margin-top:6px;">
+        <a href="umkm.html" class="btn btn-primary btn-sm">Lihat Etalase UMKM &amp; Pesan →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

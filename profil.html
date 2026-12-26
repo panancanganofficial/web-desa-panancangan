@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Desa — Desa Panancangan, Kec. Cibadak, Kab. Lebak</title>
+  <meta name="description" content="Profil wilayah, struktur pemerintahan desa, fasilitas umum, dan visi misi Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
+            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
+            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
+            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
+            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
+            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
+            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Desa Panancangan</strong>
+          <span>Kec. Cibadak • Kab. Lebak</span>
+        </div>
+      </a>
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="profil.html" class="active">Profil Desa</a></li>
+          <li><a href="umkm.html">UMKM</a></li>
+          <li><a href="berita.html">Berita Desa</a></li>
+          <li><a href="pengembang.html">Pengembang</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="kontak.html" class="btn btn-outline btn-sm">Hubungi Desa</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi">☰</button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <a href="index.html">Beranda</a>
+      <a href="profil.html">Profil Desa</a>
+      <a href="umkm.html">UMKM</a>
+      <a href="berita.html">Berita Desa</a>
+      <a href="pengembang.html">Pengembang</a>
+      <a href="kontak.html">Kontak</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div class="breadcrumb"><a href="index.html">Beranda</a> / <span>Profil Desa</span></div>
+        <span class="badge">Mengenal Wilayah</span>
+        <h1>Profil Desa Panancangan</h1>
+        <p data-info="deskripsi_profil">
+          Desa Panancangan merupakan salah satu desa di Kecamatan Cibadak, Kabupaten Lebak, Provinsi Banten yang
+          memiliki kehidupan sosial guyub, fasilitas publik memadai, serta potensi ekonomi masyarakat yang terus berkembang.
+        </p>
+      </div>
+    </section>
+
+    <!-- STRUKTUR PEMERINTAHAN DESA (BAGAN HIRARKI) -->
+    <section class="section section-blush">
+      <div class="container">
+        <div class="section-header-center">
+          <span class="badge">Struktur Organisasi</span>
+          <h2>Pemerintahan Desa Panancangan</h2>
+          <p class="section-sub">Bagan susunan perangkat Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak.</p>
+        </div>
+
+        <div class="org-chart" id="orgChartContainer"></div>
+      </div>
+    </section>
+
+    <!-- DATA ADMINISTRATIF & KAMPUNG -->
+    <section class="section">
+      <div class="container two-col">
+        <div class="detail-card detail-card-blush">
+          <span class="badge badge-white" style="align-self:flex-start;">Wilayah Administrasi</span>
+          <h3>Identitas Desa Panancangan</h3>
+          <table class="info-table">
+            <tr><th>Nama Desa</th><td>Desa Panancangan</td></tr>
+            <tr><th>Kecamatan</th><td>Cibadak</td></tr>
+            <tr><th>Kabupaten</th><td>Lebak</td></tr>
+            <tr><th>Provinsi</th><td>Banten</td></tr>
+            <tr><th>Kode Wilayah (Kemendagri)</th><td>36.02.18.2003</td></tr>
+            <tr><th>Kode Pos</th><td>42357</td></tr>
+            <tr><th>Koordinat Geografis</th><td>6°18′51″S, 106°14′46″E</td></tr>
+          </table>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <div class="detail-card">
+            <h3>Kampung di Wilayah Desa</h3>
+            <p class="section-sub">Sebaran permukiman warga Desa Panancangan, Kecamatan Cibadak:</p>
+            <div class="chip-list" data-info-chips="daftar_kampung">
+              <span class="chip">Kp. Panancangan</span>
+              <span class="chip">Kp. Talun</span>
+              <span class="chip">Kp. Galih Nangtung</span>
+              <span class="chip">Kp. Ciparay</span>
+            </div>
+          </div>
+
+          <div class="detail-card detail-card-blush">
+            <h3>Gambaran Kependudukan</h3>
+            <table class="info-table">
+              <tr><th>Jumlah Penduduk</th><td data-info="penduduk_total">±3.838 jiwa</td></tr>
+              <tr><th>Laki-laki</th><td data-info="penduduk_laki">2.069 jiwa</td></tr>
+              <tr><th>Perempuan</th><td data-info="penduduk_perempuan">1.769 jiwa</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISI MISI -->
+    <section class="section section-blush">
+      <div class="container">
+        <div class="section-header-center">
+          <span class="badge">Arah Pembangunan</span>
+          <h2>Visi &amp; Misi Desa</h2>
+          <p class="section-sub">Komitmen pelayanan publik dan pemberdayaan masyarakat Desa Panancangan.</p>
+        </div>
+
+        <div class="profile-grid">
+          <article class="profile-card" style="background:var(--white);">
+            <div class="icon-box" aria-hidden="true">🎯</div>
+            <h3>Visi Desa</h3>
+            <p data-info="visi_desa">
+              Mewujudkan Desa Panancangan yang mandiri, transparan dalam informasi, ramah dalam pelayanan warga, serta berdaya saing melalui potensi ekonomi lokal.
+            </p>
+          </article>
+
+          <article class="profile-card" style="background:var(--white);">
+            <div class="icon-box" aria-hidden="true">🤝</div>
+            <h3>Misi Pembangunan</h3>
+            <p data-info="misi_desa">
+              Meningkatkan kualitas pelayanan administrasi desa, mendorong digitalisasi promosi UMKM warga, dan memperkuat gotong royong lintas kampung.
+            </p>
+          </article>
+
+          <article class="profile-card" style="background:var(--white);">
+            <div class="icon-box" aria-hidden="true">🌿</div>
+            <h3>Potensi Wilayah</h3>
+            <p>
+              Didukung lingkungan asri di wilayah Kecamatan Cibadak, masyarakat aktif mengembangkan sektor pertanian, usaha rumahan, serta berbagai produk UMKM lokal.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FASILITAS UMUM -->
+    <section class="section">
+      <div class="container two-col">
+        <div class="detail-card">
+          <span class="badge" style="align-self:flex-start;">Sarana Publik</span>
+          <h3>Fasilitas Umum Desa</h3>
+          <div class="facility-list">
+            <div class="facility-item">
+              <span class="meta">Pendidikan • Negeri</span>
+              <strong>SDN 1 Panancangan</strong>
+              <p>NPSN: 20601594 • Akreditasi B • Jl. AMD XVIII, Kp. Talun, Desa Panancangan, Kec. Cibadak, Kab. Lebak 42357.</p>
+            </div>
+            <div class="facility-item">
+              <span class="meta">Kesehatan</span>
+              <strong>Puskesmas Cibadak</strong>
+              <p>Fasilitas kesehatan induk di Kecamatan Cibadak yang berlokasi di wilayah Desa Panancangan, didukung kegiatan Posyandu warga.</p>
+            </div>
+            <div class="facility-item">
+              <span class="meta">Pemerintahan</span>
+              <strong>Kantor Desa Panancangan</strong>
+              <p>Pusat pelayanan administrasi kependudukan, surat pengantar, dan musyawarah masyarakat desa.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-card detail-card-blush">
+          <h3>Lokasi Wilayah di Peta</h3>
+          <div class="map-card">
+            <iframe
+              data-info-map="koordinat_maps"
+              title="Peta Desa Panancangan Kecamatan Cibadak Kabupaten Lebak"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=-6.3142,106.2461&amp;z=15&amp;output=embed">
+            </iframe>
+          </div>
+          <a data-info-map-link="koordinat_maps" href="https://www.google.com/maps?q=-6.3142,106.2461" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="align-self:flex-start;">
+            Buka di Google Maps →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
+      <span>Portal Resmi Informasi Masyarakat • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persetujuan Berita — Desa Panancangan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .approve-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(180deg, var(--blush) 0%, #fff0f5 100%);
+    }
+    .approve-card {
+      width: min(100%, 480px);
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-hover);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .status-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--pink-light);
+      color: var(--pink-deep);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+    }
+    .status-icon.ok {
+      background: #e6f7ef;
+      color: var(--wa-green);
+    }
+    .status-icon.err {
+      background: #fdecef;
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <main class="approve-wrap">
+    <div class="approve-card">
+      <div class="status-icon" id="statusIcon">⏳</div>
+      <span class="badge">Moderasi Berita Desa Panancangan</span>
+      <h1 id="statusTitle" style="font-size:24px; font-weight:800; line-height:1.25;">Memproses Persetujuan...</h1>
+      <p id="statusDesc" style="font-size:14.5px; color:var(--text-muted); line-height:1.6;">
+        Mohon tunggu sebentar, sedang memperbarui status berita di Google Sheets.
+      </p>
+      <div id="actionButtons" style="display:none; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+        <a href="berita.html" class="btn btn-primary btn-sm">Lihat Berita Desa →</a>
+        <a href="index.html" class="btn btn-outline btn-sm">Ke Beranda</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (async function () {
+      const SCRIPT_EXEC_URL =
+        "https://script.google.com/macros/s/AKfycbzvvbL2TJ13VOJEWgmB-vgR_8NK96E1gCsoV0iu59yxB17-4D5jYToAvwJZQR66BDS6/exec";
+
+      const params = new URLSearchParams(window.location.search);
+      const action = (params.get("action") || "").toLowerCase();
+      const row = params.get("row") || "";
+      const token = params.get("token") || "";
+
+      const iconEl = document.getElementById("statusIcon");
+      const titleEl = document.getElementById("statusTitle");
+      const descEl = document.getElementById("statusDesc");
+      const btnsEl = document.getElementById("actionButtons");
+
+      if (!row || !token || (action !== "approve" && action !== "reject")) {
+        iconEl.textContent = "⚠️";
+        iconEl.classList.add("err");
+        titleEl.textContent = "Link Tidak Valid";
+        descEl.textContent = "Parameter persetujuan tidak lengkap. Buka tombol langsung dari email notifikasi admin.";
+        btnsEl.style.display = "flex";
+        return;
+      }
+
+      const targetUrl =
+        `${SCRIPT_EXEC_URL}?action=${encodeURIComponent(action)}` +
+        `&row=${encodeURIComponent(row)}` +
+        `&token=${encodeURIComponent(token)}`;
+
+      try {
+        // credentials: "omit" mencegah bug multi-akun Google (authuser=1) di Chrome & HP!
+        await fetch(targetUrl, {
+          method: "GET",
+          mode: "no-cors",
+          credentials: "omit",
+          cache: "no-store",
+        });
+
+        if (action === "approve") {
+          iconEl.textContent = "✅";
+          iconEl.classList.add("ok");
+          titleEl.textContent = "Berita Diterbitkan!";
+          descEl.textContent =
+            "Status berita di Google Sheets telah diubah menjadi Terbit. Berita akan otomatis muncul di halaman Berita Desa dalam beberapa saat.";
+        } else {
+          iconEl.textContent = "❌";
+          iconEl.classList.add("err");
+          titleEl.textContent = "Berita Ditolak";
+          descEl.textContent =
+            "Status berita di Google Sheets diubah menjadi Tolak dan tidak akan ditampilkan di website.";
+        }
+      } catch (err) {
+        iconEl.textContent = "⚠️";
+        iconEl.classList.add("err");
+        titleEl.textContent = "Gagal Menghubungi Server";
+        descEl.textContent = "Periksa koneksi internet Anda lalu coba muat ulang halaman ini.";
+      } finally {
+        btnsEl.style.display = "flex";
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berita Desa — Desa Panancangan, Kec. Cibadak, Kab. Lebak</title>
+  <meta name="description" content="Kumpulan berita terbaru, pengumuman resmi, dan dokumentasi kegiatan warga Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
+            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
+            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
+            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
+            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
+            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
+            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Desa Panancangan</strong>
+          <span>Kec. Cibadak • Kab. Lebak</span>
+        </div>
+      </a>
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="profil.html">Profil Desa</a></li>
+          <li><a href="umkm.html">UMKM</a></li>
+          <li><a href="berita.html" class="active">Berita Desa</a></li>
+          <li><a href="pengembang.html">Pengembang</a></li>
+          <li><a href="kontak.html">Kontak</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="kontak.html" class="btn btn-outline btn-sm">Hubungi Desa</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu navigasi">☰</button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobileNav">
+      <a href="index.html">Beranda</a>
+      <a href="profil.html">Profil Desa</a>
+      <a href="umkm.html">UMKM</a>
+      <a href="berita.html">Berita Desa</a>
+      <a href="pengembang.html">Pengembang</a>
+      <a href="kontak.html">Kontak</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div class="breadcrumb"><a href="index.html">Beranda</a> / <span>Berita Desa</span></div>
+        <span class="badge">Kabar &amp; Pengumuman</span>
+        <h1>Berita &amp; Kegiatan Desa</h1>
+        <p>
+          Ikuti perkembangan kegiatan pemerintahan, agenda pelayanan warga, serta informasi terbaru dari Desa Panancangan.
+          Gunakan filter kategori atau kolom pencarian untuk menemukan kabar yang Anda cari.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="search-row">
+          <div class="filter-bar" id="newsFilterBar" role="tablist" aria-label="Filter kategori berita" style="margin-bottom:0;"></div>
+          <input type="search" id="newsSearch" class="search-input" placeholder="Cari berita atau kegiatan..." aria-label="Cari berita desa" />
+        </div>
+
+        <div class="cards-grid" id="newsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
+      <span>Portal Resmi Informasi Masyarakat • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Tutup popup">×</button>
+      <div class="news-meta">
+        <span class="badge" id="modalCategory">Kategori</span>
+        <span class="news-date" id="modalDate">Tanggal</span>
+      </div>
+      <h3 id="modalTitle">Judul Berita</h3>
+      <div id="modalImageWrap" style="display:none;">
+        <img id="modalImage" alt="Foto berita" style="width:100%; border-radius:16px; max-height:280px; object-fit:cover; border:1px solid var(--border);" />
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div id="modalUmkmCta" style="display:none; margin-top:6px;">
+        <a href="umkm.html" class="btn btn-primary btn-sm">Lihat Etalase UMKM &amp; Pesan →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
