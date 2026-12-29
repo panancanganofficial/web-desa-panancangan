@@ -309,27 +309,121 @@
     }
   });
 
-  // ---------- Contact Form (kontak.html) ----------
+  // ---------- Bilik Pengaduan & Aspirasi Publik (kontak.html) ----------
   const contactForm = document.getElementById("contactForm");
+  const aspirasiGrid = document.getElementById("aspirasiGrid");
+  const aspirasiFilterBar = document.getElementById("aspirasiFilterBar");
+  const aspirasiLimit = aspirasiGrid ? Number(aspirasiGrid.dataset.limit || 0) : 0;
+  let activeAspirasiStatus = "Semua";
+
+  function statusClass(status) {
+    const s = String(status || "Baru").toLowerCase();
+    if (s.includes("selesai")) return "status-selesai";
+    if (s.includes("tinjau") || s.includes("proses")) return "status-ditinjau";
+    return "status-baru";
+  }
+
+  function renderAspirasiPublic() {
+    if (!aspirasiGrid || typeof getAspirasiList !== "function") return;
+    const list = getAspirasiList();
+    const statuses = ["Semua", "Baru", "Ditinjau", "Selesai"];
+
+    if (aspirasiFilterBar) {
+      renderFilterPills(aspirasiFilterBar, statuses, activeAspirasiStatus, (st) => {
+        activeAspirasiStatus = st;
+        renderAspirasiPublic();
+      });
+    }
+
+    let filtered =
+      activeAspirasiStatus === "Semua"
+        ? list
+        : list.filter((a) => String(a.status || "Baru").toLowerCase() === activeAspirasiStatus.toLowerCase());
+    if (aspirasiLimit > 0) filtered = filtered.slice(0, aspirasiLimit);
+
+    if (!filtered.length) {
+      aspirasiGrid.innerHTML = `<p class="section-sub" style="grid-column:1/-1; text-align:center;">Belum ada pengaduan atau aspirasi pada kategori ini.</p>`;
+      return;
+    }
+
+    aspirasiGrid.innerHTML = filtered
+      .map(
+        (a) => `
+      <article class="aspirasi-card">
+        <div class="aspirasi-head">
+          <span class="badge">${escapeHTML(a.topic || "Saran / Aspirasi")}</span>
+          <span class="status-pill ${statusClass(a.status)}">${escapeHTML(a.status || "Baru")}</span>
+        </div>
+        <p class="aspirasi-body">${escapeHTML(a.body)}</p>
+        <div class="aspirasi-meta">Oleh ${escapeHTML(a.name || "Warga")} • ${formatDateID(a.date)}</div>
+        ${
+          a.reply
+            ? `<div class="aspirasi-reply"><strong>Tanggapan Pemerintah Desa:</strong>${escapeHTML(a.reply)}</div>`
+            : ""
+        }
+      </article>`
+      )
+      .join("");
+  }
+
   if (contactForm) {
-    contactForm.addEventListener("submit", (e) => {
+    contactForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = document.getElementById("msgSubmitBtn");
       const name = document.getElementById("msgName").value.trim();
       const contact = document.getElementById("msgContact").value.trim();
       const topic = document.getElementById("msgTopic").value;
       const body = document.getElementById("msgBody").value.trim();
-      const list = getMessages();
-      list.unshift({
-        id: "msg-" + Date.now(),
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Mengirim...";
+      }
+
+      const fallbackItem = {
+        id: "asp-" + Date.now(),
         date: new Date().toISOString().slice(0, 10),
         name,
-        contact,
         topic,
         body,
-      });
-      saveMessages(list);
+        status: "Baru",
+        reply: "",
+      };
+
+      let savedItem = fallbackItem;
+      let synced = false;
+      try {
+        if (typeof postToAppsScript === "function") {
+          const res = await postToAppsScript({
+            action: "addAspirasi",
+            item: { name, contact, topic, body },
+          });
+          if (res && res.ok) {
+            synced = true;
+            if (res.item) savedItem = res.item;
+          }
+        }
+      } catch (err) {
+        console.warn("Gagal kirim ke Apps Script:", err);
+      }
+
+      if (typeof getAspirasiList === "function") {
+        const list = getAspirasiList();
+        list.unshift(savedItem);
+        saveAspirasiList(list);
+        renderAspirasiPublic();
+      }
+
       contactForm.reset();
-      showToast("Terima kasih! Pesan Anda telah diterima.");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim ke Bilik Pengaduan";
+      }
+      showToast(
+        synced
+          ? "Aspirasi terkirim ke desa & sudah tampil di daftar publik!"
+          : "Aspirasi tersimpan sementara di browser."
+      );
     });
   }
 
@@ -472,6 +566,7 @@
     renderNews();
     renderArticleDetail();
   }
+  if (typeof getAspirasiList === "function") renderAspirasiPublic();
 
   // ---------- Lightbox Zoom & Geser Foto (Full-Screen) ----------
   (function initPhotoLightbox() {
@@ -709,6 +804,10 @@
             saveNewsList(all.news);
             renderNews();
             renderArticleDetail();
+          }
+          if (Array.isArray(all.aspirasi) && typeof saveAspirasiList === "function") {
+            saveAspirasiList(all.aspirasi);
+            renderAspirasiPublic();
           }
           return;
         }

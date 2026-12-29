@@ -7,6 +7,11 @@
   const dashboardSection = document.getElementById("dashboardSection");
   const loginForm = document.getElementById("loginForm");
   const logoutBtn = document.getElementById("logoutBtn");
+  const notifBellWrap = document.getElementById("notifBellWrap");
+  const notifBellBtn = document.getElementById("notifBellBtn");
+  const notifBellCount = document.getElementById("notifBellCount");
+  const notifDropdown = document.getElementById("notifDropdown");
+  const notifDropdownList = document.getElementById("notifDropdownList");
   const toastEl = document.getElementById("toast");
 
   function showToast(msg) {
@@ -90,6 +95,245 @@
     renderAdminUmkm();
     renderAdminStruktur();
     fillInfoForm();
+    loadNotifications();
+  }
+
+  // ---------- 0. KOTAK NOTIFIKASI (Lonceng Dropdown + Tab Bilik Pengaduan) ----------
+  const notifPendingNewsList = document.getElementById("notifPendingNewsList");
+  const notifAspirasiList = document.getElementById("notifAspirasiList");
+  const refreshNotifBtn = document.getElementById("refreshNotifBtn");
+
+  if (notifBellBtn && notifDropdown) {
+    notifBellBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (notifBellWrap && !notifBellWrap.contains(e.target)) {
+        notifDropdown.classList.remove("open");
+      }
+    });
+  }
+
+  function updateNotifBadge(count) {
+    if (!notifBellCount) return;
+    if (count > 0) {
+      notifBellCount.textContent = String(count);
+      notifBellCount.style.display = "inline-flex";
+    } else {
+      notifBellCount.style.display = "none";
+    }
+  }
+
+  function renderNotifDropdown(pendingNews, aspirasi) {
+    if (!notifDropdownList) return;
+    const entries = [];
+    pendingNews.forEach((n) => {
+      entries.push({
+        unread: true,
+        title: `📰 Berita Baru: ${n.title}`,
+        sub: `${n.category} • Menunggu persetujuan`,
+      });
+    });
+    aspirasi.slice(0, 8).forEach((a) => {
+      const isBaru = String(a.status || "Baru").toLowerCase() === "baru";
+      entries.push({
+        unread: isBaru,
+        title: `💬 ${a.topic || "Aspirasi"}: ${a.name || "Warga"}`,
+        sub: `${String(a.body || "").slice(0, 68)}${String(a.body || "").length > 68 ? "…" : ""} • ${a.status || "Baru"}`,
+      });
+    });
+
+    if (!entries.length) {
+      notifDropdownList.innerHTML = `<div class="notif-dd-empty">Belum ada notifikasi masuk.</div>`;
+      return;
+    }
+
+    notifDropdownList.innerHTML = entries
+      .map(
+        (it) => `
+      <button type="button" class="notif-dd-item${it.unread ? " unread" : ""}">
+        <strong>${escapeHTML(it.title)}</strong>
+        <span>${escapeHTML(it.sub)}</span>
+      </button>`
+      )
+      .join("");
+
+    notifDropdownList.querySelectorAll(".notif-dd-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (notifDropdown) notifDropdown.classList.remove("open");
+        activateTab("tabNotif");
+      });
+    });
+  }
+
+  async function loadNotifications() {
+    if (!notifPendingNewsList || !notifAspirasiList) return;
+    let pendingNews = [];
+    let aspirasi = typeof getAspirasiList === "function" ? getAspirasiList() : [];
+
+    try {
+      const res = await postToAppsScript({
+        action: "getNotifications",
+        password: getAuthPassword(),
+      });
+      if (res && res.ok) {
+        pendingNews = Array.isArray(res.pendingNews) ? res.pendingNews : [];
+        if (Array.isArray(res.aspirasi)) {
+          aspirasi = res.aspirasi;
+          saveAspirasiList(aspirasi);
+        }
+      }
+    } catch (err) {
+      console.warn("Gagal memuat notifikasi:", err);
+    }
+
+    const newAspCount = aspirasi.filter((a) => String(a.status || "Baru").toLowerCase() === "baru").length;
+    updateNotifBadge(pendingNews.length + newAspCount);
+    renderNotifDropdown(pendingNews, aspirasi);
+
+    // Render Berita Pending
+    if (!pendingNews.length) {
+      notifPendingNewsList.innerHTML = `<p class="section-sub">Tidak ada berita baru yang menunggu persetujuan.</p>`;
+    } else {
+      notifPendingNewsList.innerHTML = pendingNews
+        .map(
+          (n) => `
+        <div class="notif-card is-new">
+          <div class="aspirasi-head">
+            <span class="badge">${escapeHTML(n.category)}</span>
+            <span class="status-pill status-baru">Menunggu Tinjauan</span>
+          </div>
+          <strong style="font-size:16px;">${escapeHTML(n.title)}</strong>
+          <span style="font-size:12.5px; color:var(--text-muted);">${formatDateID(n.date)}</span>
+          <p class="aspirasi-body">${escapeHTML(n.content || n.excerpt || "-")}</p>
+          ${
+            n.imageUrl
+              ? `<a href="${escapeHTML(n.imageUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:13px; color:var(--pink-deep); font-weight:700;">Lihat Foto Lampiran →</a>`
+              : ""
+          }
+          <div class="notif-actions">
+            <button type="button" class="btn btn-wa btn-sm" data-approve-row="${n.row}">✅ Setujui &amp; Terbitkan</button>
+            <button type="button" class="btn btn-danger btn-sm" data-reject-row="${n.row}">❌ Tolak</button>
+          </div>
+        </div>`
+        )
+        .join("");
+
+      notifPendingNewsList.querySelectorAll("[data-approve-row]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          await postToAppsScript({
+            action: "setNewsStatus",
+            password: getAuthPassword(),
+            row: Number(btn.dataset.approveRow),
+            status: "Terbit",
+          });
+          showToast("Berita disetujui & diterbitkan!");
+          loadNotifications();
+          refreshFromCloud();
+        });
+      });
+
+      notifPendingNewsList.querySelectorAll("[data-reject-row]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          await postToAppsScript({
+            action: "setNewsStatus",
+            password: getAuthPassword(),
+            row: Number(btn.dataset.rejectRow),
+            status: "Tolak",
+          });
+          showToast("Berita ditolak.");
+          loadNotifications();
+        });
+      });
+    }
+
+    // Render Aspirasi & Pengaduan Warga
+    if (!aspirasi.length) {
+      notifAspirasiList.innerHTML = `<p class="section-sub">Belum ada pengaduan atau aspirasi warga.</p>`;
+    } else {
+      notifAspirasiList.innerHTML = aspirasi
+        .map((a) => {
+          const st = String(a.status || "Baru");
+          const isNew = st.toLowerCase() === "baru";
+          const stClass = st.toLowerCase().includes("selesai")
+            ? "status-selesai"
+            : st.toLowerCase().includes("tinjau")
+              ? "status-ditinjau"
+              : "status-baru";
+          return `
+        <div class="notif-card${isNew ? " is-new" : ""}">
+          <div class="aspirasi-head">
+            <span class="badge">${escapeHTML(a.topic || "Saran / Aspirasi")}</span>
+            <span class="status-pill ${stClass}">${escapeHTML(st)}</span>
+          </div>
+          <p class="aspirasi-body">${escapeHTML(a.body)}</p>
+          <span style="font-size:12.5px; color:var(--text-muted);">
+            <strong>${escapeHTML(a.name || "Warga")}</strong> • Kontak: ${escapeHTML(a.contact || "(Privat)")} • ${formatDateID(a.date)}
+          </span>
+          <div class="form-grid" style="margin-top:4px;">
+            <div class="form-group">
+              <label>Status</label>
+              <select class="form-control" data-asp-status="${escapeHTML(a.id)}">
+                <option value="Baru"${st === "Baru" ? " selected" : ""}>Baru</option>
+                <option value="Ditinjau"${st === "Ditinjau" ? " selected" : ""}>Ditinjau</option>
+                <option value="Selesai"${st === "Selesai" ? " selected" : ""}>Selesai</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tanggapan Admin (Tampil Publik)</label>
+              <input type="text" class="form-control" data-asp-reply="${escapeHTML(a.id)}" value="${escapeHTML(a.reply || "")}" placeholder="Tulis tanggapan resmi..." />
+            </div>
+          </div>
+          <div class="notif-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-save-asp="${escapeHTML(a.id)}">Simpan Tanggapan</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-asp="${escapeHTML(a.id)}">Hapus</button>
+          </div>
+        </div>`;
+        })
+        .join("");
+
+      notifAspirasiList.querySelectorAll("[data-save-asp]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.saveAsp;
+          const status = notifAspirasiList.querySelector(`[data-asp-status="${CSS.escape(id)}"]`).value;
+          const reply = notifAspirasiList.querySelector(`[data-asp-reply="${CSS.escape(id)}"]`).value.trim();
+          btn.disabled = true;
+          await postToAppsScript({
+            action: "updateAspirasi",
+            password: getAuthPassword(),
+            id,
+            status,
+            reply,
+          });
+          showToast("Tanggapan & status aspirasi disimpan!");
+          loadNotifications();
+        });
+      });
+
+      notifAspirasiList.querySelectorAll("[data-del-asp]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delAsp;
+          btn.disabled = true;
+          await postToAppsScript({
+            action: "deleteAspirasi",
+            password: getAuthPassword(),
+            id,
+          });
+          showToast("Aspirasi dihapus.");
+          loadNotifications();
+        });
+      });
+    }
+  }
+
+  if (refreshNotifBtn) {
+    refreshNotifBtn.addEventListener("click", () => {
+      loadNotifications();
+      showToast("Notifikasi diperbarui.");
+    });
   }
 
   function syncAuthUI() {
@@ -97,11 +341,14 @@
       loginSection.style.display = "none";
       dashboardSection.style.display = "flex";
       logoutBtn.style.display = "inline-flex";
+      if (notifBellWrap) notifBellWrap.style.display = "inline-flex";
       refreshFromCloud();
     } else {
       loginSection.style.display = "flex";
       dashboardSection.style.display = "none";
       logoutBtn.style.display = "none";
+      if (notifBellWrap) notifBellWrap.style.display = "none";
+      if (notifDropdown) notifDropdown.classList.remove("open");
     }
   }
 
@@ -155,6 +402,7 @@
   tabBtns.forEach((btn) => btn.addEventListener("click", () => activateTab(btn.dataset.tab)));
   if (location.hash === "#umkm") activateTab("tabUmkm");
   if (location.hash === "#struktur") activateTab("tabStruktur");
+  if (location.hash === "#notif") activateTab("tabNotif");
 
   // Default date today
   const newsDate = document.getElementById("newsDate");

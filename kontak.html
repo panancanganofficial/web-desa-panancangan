@@ -87,37 +87,50 @@
         </div>
 
         <div class="detail-card">
-          <h3>Kirim Pesan &amp; Aspirasi</h3>
-          <p class="section-sub">Sampaikan pertanyaan, saran layanan, atau pengajuan pendaftaran UMKM warga melalui formulir berikut.</p>
+          <h3>Bilik Pengaduan &amp; Aspirasi</h3>
+          <p class="section-sub">Sampaikan pengaduan, saran layanan, atau aspirasi warga. Pesan akan tampil di daftar aspirasi publik (nomor WA/email Anda tetap dirahasiakan).</p>
           <form id="contactForm" style="display:flex; flex-direction:column; gap:14px;">
             <div class="form-group">
               <label for="msgName">Nama Lengkap</label>
               <input type="text" id="msgName" class="form-control" placeholder="Nama Anda" required />
             </div>
             <div class="form-group">
-              <label for="msgContact">Nomor WhatsApp / Email</label>
+              <label for="msgContact">Nomor WhatsApp / Email (Privat Admin)</label>
               <input type="text" id="msgContact" class="form-control" placeholder="08xxxxxxxxxx" required />
             </div>
             <div class="form-group">
-              <label for="msgTopic">Keperluan</label>
+              <label for="msgTopic">Kategori</label>
               <select id="msgTopic" class="form-control">
-                <option value="Informasi Layanan Desa">Informasi Layanan Desa</option>
-                <option value="Pendaftaran UMKM Baru">Pendaftaran UMKM Baru</option>
+                <option value="Pengaduan Layanan">Pengaduan Layanan</option>
                 <option value="Saran / Aspirasi">Saran / Aspirasi</option>
+                <option value="Infrastruktur">Infrastruktur</option>
+                <option value="Pendaftaran UMKM Baru">Pendaftaran UMKM Baru</option>
                 <option value="Lainnya">Lainnya</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="msgBody">Isi Pesan</label>
-              <textarea id="msgBody" class="form-control" placeholder="Tulis pesan atau usulan Anda..." required></textarea>
+              <label for="msgBody">Isi Pengaduan / Aspirasi</label>
+              <textarea id="msgBody" class="form-control" placeholder="Tulis laporan, saran, atau aspirasi Anda..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-primary">Kirim Pesan</button>
+            <button type="submit" id="msgSubmitBtn" class="btn btn-primary">Kirim ke Bilik Pengaduan</button>
           </form>
         </div>
       </div>
     </section>
 
-    <section class="section section-blush">
+    <section class="section section-blush" id="aspirasi">
+      <div class="container">
+        <div class="section-header-center" style="margin-bottom:24px;">
+          <span class="badge">Transparansi Warga</span>
+          <h2>Daftar Pengaduan &amp; Aspirasi Publik</h2>
+          <p class="section-sub">Semua aspirasi yang dikirim warga ditampilkan di sini bersama tanggapan dari Pemerintah Desa Panancangan.</p>
+        </div>
+        <div class="filter-bar" id="aspirasiFilterBar" style="justify-content:center;"></div>
+        <div class="aspirasi-grid" id="aspirasiGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="container">
         <div class="section-header-center" style="margin-bottom:28px;">
           <h2>Peta Desa Panancangan</h2>

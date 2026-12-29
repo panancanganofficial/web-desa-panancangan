@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
   STRUKTUR: "panancangan_struktur_v1",
   AUTH: "panancangan_admin_auth_v1",
   MESSAGES: "panancangan_messages_v1",
+  ASPIRASI: "panancangan_aspirasi_v1",
 };
 
 const VILLAGE_INFO = {
@@ -476,6 +477,19 @@ function getMessages() {
 
 function saveMessages(list) {
   localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(list));
+}
+
+function getAspirasiList() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ASPIRASI);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAspirasiList(list) {
+  localStorage.setItem(STORAGE_KEYS.ASPIRASI, JSON.stringify(list || []));
 }
 
 function formatRupiah(amount) {

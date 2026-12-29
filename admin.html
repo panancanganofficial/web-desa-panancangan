@@ -40,6 +40,19 @@
         </ul>
       </nav>
       <div class="nav-actions">
+        <div class="notif-bell-wrap" id="notifBellWrap" style="display:none;">
+          <button type="button" class="notif-bell-btn" id="notifBellBtn" aria-label="Buka notifikasi">
+            🔔
+            <span class="notif-bell-count" id="notifBellCount" style="display:none;">0</span>
+          </button>
+          <div class="notif-dropdown" id="notifDropdown" role="menu">
+            <div class="notif-dd-head">
+              <span>Notifikasi Masuk</span>
+              <button type="button" id="refreshNotifBtn" class="btn btn-soft btn-sm" style="padding:4px 10px; font-size:11.5px;">↻ Segarkan</button>
+            </div>
+            <div class="notif-dd-list" id="notifDropdownList"></div>
+          </div>
+        </div>
         <a href="index.html" class="btn btn-outline btn-sm">← Beranda</a>
         <button type="button" id="logoutBtn" class="btn btn-soft btn-sm" style="display:none;">Keluar</button>
       </div>
@@ -69,6 +82,28 @@
         <button type="button" class="filter-pill active" data-tab="tabNews">Kelola Berita</button>
         <button type="button" class="filter-pill" data-tab="tabUmkm">Kelola UMKM</button>
         <button type="button" class="filter-pill" data-tab="tabStruktur">Struktur &amp; Profil Desa</button>
+        <button type="button" class="filter-pill" data-tab="tabNotif">Bilik Pengaduan</button>
+      </div>
+
+      <!-- TAB: BILIK PENGADUAN & TINJAUAN BERITA (Dibuka saat klik notifikasi/tab) -->
+      <div class="admin-card tab-panel" id="tabNotif" style="display:none;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span class="badge" style="align-self:flex-start;">Tinjauan &amp; Tanggapan</span>
+            <h2 style="font-size:26px; font-weight:800;">Bilik Pengaduan &amp; Berita Pending</h2>
+            <p style="font-size:14px; color:var(--text-muted);">
+              Kelola tanggapan aspirasi warga serta setujui atau tolak berita masuk dari Google Form.
+            </p>
+          </div>
+        </div>
+
+        <h3 style="font-size:18px; font-weight:800; margin-bottom:10px;">Berita Menunggu Persetujuan</h3>
+        <div class="admin-list" id="notifPendingNewsList" style="margin-top:0;"></div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:28px 0 20px;" />
+
+        <h3 style="font-size:18px; font-weight:800; margin-bottom:10px;">Daftar Pengaduan &amp; Aspirasi Warga</h3>
+        <div class="admin-list" id="notifAspirasiList" style="margin-top:0;"></div>
       </div>
 
       <!-- TAB 1: BERITA -->
