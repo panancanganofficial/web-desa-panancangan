@@ -84,7 +84,7 @@
       const all = await fetchRemoteAllFromScript();
       if (all) {
         if (Array.isArray(all.news)) saveNewsList(all.news);
-        if (Array.isArray(all.umkm) && all.umkm.length) saveUmkmList(all.umkm);
+        if (Array.isArray(all.umkm)) saveUmkmList(all.umkm);
         if (Array.isArray(all.struktur) && all.struktur.length) saveStrukturList(all.struktur);
         if (all.info && Object.keys(all.info).length) saveInfoMap(all.info);
       }
@@ -101,6 +101,7 @@
   // ---------- 0. KOTAK NOTIFIKASI (Lonceng Dropdown + Tab Bilik Pengaduan) ----------
   const notifPendingNewsList = document.getElementById("notifPendingNewsList");
   const notifAspirasiList = document.getElementById("notifAspirasiList");
+  const adminSuratList = document.getElementById("adminSuratList");
   const refreshNotifBtn = document.getElementById("refreshNotifBtn");
 
   if (notifBellBtn && notifDropdown) {
@@ -125,20 +126,31 @@
     }
   }
 
-  function renderNotifDropdown(pendingNews, aspirasi) {
+  function renderNotifDropdown(pendingNews, aspirasi, suratList) {
     if (!notifDropdownList) return;
     const entries = [];
     pendingNews.forEach((n) => {
       entries.push({
         unread: true,
+        targetTab: "tabNotif",
         title: `📰 Berita Baru: ${n.title}`,
         sub: `${n.category} • Menunggu persetujuan`,
       });
     });
-    aspirasi.slice(0, 8).forEach((a) => {
+    (suratList || []).slice(0, 6).forEach((s) => {
+      const isNew = String(s.status || "Menunggu").toLowerCase() === "menunggu";
+      entries.push({
+        unread: isNew,
+        targetTab: "tabSurat",
+        title: `📄 Surat ${s.id || ""}: ${s.type || "Surat"} (${s.name || "Warga"})`,
+        sub: `${s.address || "-"} • ${s.status || "Menunggu"}`,
+      });
+    });
+    aspirasi.slice(0, 6).forEach((a) => {
       const isBaru = String(a.status || "Baru").toLowerCase() === "baru";
       entries.push({
         unread: isBaru,
+        targetTab: "tabNotif",
         title: `💬 ${a.topic || "Aspirasi"}: ${a.name || "Warga"}`,
         sub: `${String(a.body || "").slice(0, 68)}${String(a.body || "").length > 68 ? "…" : ""} • ${a.status || "Baru"}`,
       });
@@ -152,7 +164,7 @@
     notifDropdownList.innerHTML = entries
       .map(
         (it) => `
-      <button type="button" class="notif-dd-item${it.unread ? " unread" : ""}">
+      <button type="button" class="notif-dd-item${it.unread ? " unread" : ""}" data-go-tab="${it.targetTab}">
         <strong>${escapeHTML(it.title)}</strong>
         <span>${escapeHTML(it.sub)}</span>
       </button>`
@@ -162,7 +174,339 @@
     notifDropdownList.querySelectorAll(".notif-dd-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (notifDropdown) notifDropdown.classList.remove("open");
-        activateTab("tabNotif");
+        activateTab(btn.dataset.goTab || "tabNotif");
+      });
+    });
+  }
+
+  let currentSuratMode = localStorage.getItem("panancangan_surat_mode") || "manual";
+  let cachedSuratList = [];
+  let activePreviewSurat = null;
+
+  const modeManualBtn = document.getElementById("modeManualBtn");
+  const modeAutoBtn = document.getElementById("modeAutoBtn");
+  const suratPreviewModal = document.getElementById("suratPreviewModal");
+  const suratPreviewClose = document.getElementById("suratPreviewClose");
+  const suratPaperContent = document.getElementById("suratPaperContent");
+  const suratDriveLink = document.getElementById("suratDriveLink");
+  const suratPrintBtn = document.getElementById("suratPrintBtn");
+  const suratApproveSendBtn = document.getElementById("suratApproveSendBtn");
+
+  function syncSuratModeUI() {
+    if (modeManualBtn) modeManualBtn.classList.toggle("active", currentSuratMode === "manual");
+    if (modeAutoBtn) modeAutoBtn.classList.toggle("active", currentSuratMode === "auto");
+  }
+
+  [modeManualBtn, modeAutoBtn].forEach((b) => {
+    if (!b) return;
+    b.addEventListener("click", () => {
+      currentSuratMode = b.dataset.suratMode || "manual";
+      localStorage.setItem("panancangan_surat_mode", currentSuratMode);
+      syncSuratModeUI();
+      renderAdminSurat(cachedSuratList);
+      showToast(
+        currentSuratMode === "auto"
+          ? "Mode Otomatis aktif: klik Setujui langsung buat PDF & buka WA."
+          : "Mode Manual aktif: tinjau isi surat dulu sebelum kirim WA."
+      );
+    });
+  });
+  syncSuratModeUI();
+
+  function buildNomorSuratLocal(id) {
+    const num = String(id || "001").replace(/[^\d]/g, "") || "001";
+    const now = new Date();
+    const romawi = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+    return `470/${num.padStart(3, "0")}/DS-PNC/${romawi[now.getMonth()] || "XII"}/${now.getFullYear()}`;
+  }
+
+  function buildOfficialSuratHtml(s, nomorSurat) {
+    const info = typeof getInfoMap === "function" ? getInfoMap() : {};
+    const kades = info.kepala_desa || "Kepala Desa Panancangan";
+    const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    return `
+      <div class="kop">
+        <div class="kop-sub">PEMERINTAH KABUPATEN LEBAK<br/>KECAMATAN CIBADAK</div>
+        <div class="kop-main">DESA PANANCANGAN</div>
+        <div class="kop-addr">Alamat: Kantor Desa Panancangan, Kec. Cibadak, Kab. Lebak, Provinsi Banten 42357</div>
+      </div>
+      <div class="judul">
+        <h4>${escapeHTML(s.type)}</h4>
+        <div>Nomor: ${escapeHTML(nomorSurat || buildNomorSuratLocal(s.id))}</div>
+      </div>
+      <p>Yang bertanda tangan di bawah ini Kepala Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak, Provinsi Banten, dengan ini menerangkan bahwa:</p>
+      <table class="bio">
+        <tr><td class="lbl">Nama Lengkap</td><td>: <strong>${escapeHTML(s.name)}</strong></td></tr>
+        <tr><td class="lbl">NIK</td><td>: ${escapeHTML(s.nik || "-")}</td></tr>
+        <tr><td class="lbl">Alamat / Domisili</td><td>: ${escapeHTML(s.address || "-")}, Desa Panancangan, Kec. Cibadak, Kab. Lebak</td></tr>
+        <tr><td class="lbl">Jenis Permohonan</td><td>: ${escapeHTML(s.type)}</td></tr>
+        <tr><td class="lbl">Keperluan</td><td>: ${escapeHTML(s.purpose || "-")}</td></tr>
+      </table>
+      <p>Orang tersebut di atas benar merupakan warga Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak. Surat keterangan ini dibuat atas permohonan yang bersangkutan untuk dipergunakan sebagaimana mestinya.</p>
+      <p>Demikian surat ini dibuat dengan sebenarnya agar dapat digunakan sesuai keperluan.</p>
+      <div class="ttd">
+        <div>Panancangan, ${escapeHTML(tglCetak)}</div>
+        <div><strong>Kepala Desa Panancangan</strong></div>
+        <div class="sp"></div>
+        <div><strong><u>${escapeHTML(kades)}</u></strong></div>
+      </div>`;
+  }
+
+  function buildSuratWaMessage(s, nomorSurat, pdfUrl) {
+    const lines = [
+      `Assalamu'alaikum / Halo Bapak/Ibu *${s.name}*,`,
+      ``,
+      `Pengajuan *${s.type}* Anda di Kantor Desa Panancangan telah *DISETUJUI* oleh Admin Desa.`,
+      ``,
+      `• Kode Pengajuan: *${s.id}*`,
+      `• Nomor Surat: *${nomorSurat || buildNomorSuratLocal(s.id)}*`,
+      `• Keperluan: ${s.purpose || "-"}`,
+    ];
+    if (pdfUrl) {
+      lines.push(``, `Berikut adalah tautan surat resmi (PDF) yang Anda ajukan:`, pdfUrl);
+    }
+    lines.push(
+      ``,
+      `Silakan unduh surat di atas atau datang ke Kantor Desa Panancangan pada jam pelayanan untuk pengambilan/legalisasi basah.`,
+      `Terima kasih — *Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak*.`
+    );
+    return lines.join("\n");
+  }
+
+  function closeSuratPreview() {
+    if (suratPreviewModal) suratPreviewModal.classList.remove("open");
+    activePreviewSurat = null;
+  }
+  if (suratPreviewClose) suratPreviewClose.addEventListener("click", closeSuratPreview);
+  if (suratPreviewModal) {
+    suratPreviewModal.addEventListener("click", (e) => {
+      if (e.target === suratPreviewModal) closeSuratPreview();
+    });
+  }
+
+  if (suratPrintBtn) {
+    suratPrintBtn.addEventListener("click", () => {
+      if (!suratPaperContent) return;
+      const w = window.open("", "_blank", "width=820,height=920");
+      if (!w) return;
+      w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/><title>Cetak Surat Desa Panancangan</title><style>body{font-family:"Times New Roman",Times,serif;color:#111;margin:36px 48px;font-size:12pt;line-height:1.6}.kop{text-align:center;border-bottom:3px double #111;padding-bottom:10px;margin-bottom:18px}.kop-sub{font-size:13pt;font-weight:700}.kop-main{font-size:16pt;font-weight:700;letter-spacing:1px}.kop-addr{font-size:10pt;font-style:italic}.judul{text-align:center;margin:16px 0 18px}.judul h4{margin:0;font-size:13pt;text-decoration:underline;text-transform:uppercase}table.bio{width:100%;border-collapse:collapse;margin:12px 0 16px 14px}table.bio td{padding:4px 6px;vertical-align:top}table.bio td.lbl{width:165px}.ttd{width:240px;margin-left:auto;margin-top:34px;text-align:center}.ttd .sp{height:68px}</style></head><body>${suratPaperContent.innerHTML}</body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
+    });
+  }
+
+  if (suratApproveSendBtn) {
+    suratApproveSendBtn.addEventListener("click", async () => {
+      if (!activePreviewSurat) return;
+      const s = activePreviewSurat;
+      suratApproveSendBtn.disabled = true;
+      suratApproveSendBtn.textContent = "Menyetujui & Menyiapkan WA...";
+      let pdfUrl = s.pdfUrl || "";
+      let nomorSurat = buildNomorSuratLocal(s.id);
+      try {
+        const res = await postToAppsScript({
+          action: "approveAndGenerateSurat",
+          password: getAuthPassword(),
+          id: s.id,
+        });
+        if (res && res.ok) {
+          if (res.pdfUrl) pdfUrl = res.pdfUrl;
+          if (res.nomorSurat) nomorSurat = res.nomorSurat;
+        }
+      } catch {}
+
+      const note = `Surat disetujui (${nomorSurat}). Silakan cek WhatsApp Anda atau ambil di Kantor Desa.`;
+      const local = getSuratList().map((x) =>
+        x.id === s.id ? { ...x, status: "Siap Diambil", note, pdfUrl } : x
+      );
+      saveSuratList(local);
+
+      const waUrl = buildWaLink(s.contact || "", buildSuratWaMessage(s, nomorSurat, pdfUrl));
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      suratApproveSendBtn.disabled = false;
+      suratApproveSendBtn.textContent = "✅ Setujui & Kirim ke WA Pemohon";
+      closeSuratPreview();
+      showToast(
+        pdfUrl
+          ? "Surat PDF siap & link auto-download sudah masuk ke WA!"
+          : "WA dibuka! (Update & deploy ulang Apps Script agar link PDF otomatis masuk ke WA)"
+      );
+      loadNotifications();
+    });
+  }
+
+  function renderAdminSurat(suratList) {
+    cachedSuratList = Array.isArray(suratList) ? suratList : [];
+    if (!adminSuratList) return;
+    if (!cachedSuratList.length) {
+      adminSuratList.innerHTML = `<p class="section-sub">Belum ada pengajuan surat masuk.</p>`;
+      return;
+    }
+    adminSuratList.innerHTML = cachedSuratList
+      .map((s) => {
+        const isWait = String(s.status || "Menunggu").toLowerCase() === "menunggu";
+        const primaryBtn =
+          currentSuratMode === "auto"
+            ? `<button type="button" class="btn btn-wa btn-sm surat-auto-btn">⚡ Setujui &amp; Kirim WA Otomatis</button>`
+            : `<button type="button" class="btn btn-primary btn-sm surat-preview-btn">👁️ Buat &amp; Tinjau Surat</button>`;
+        return `
+        <div class="notif-card${isWait ? " is-new" : ""}" data-surat-id="${escapeHTML(s.id)}">
+          <div class="aspirasi-head">
+            <span class="badge">${escapeHTML(s.id)} • ${escapeHTML(s.type)}</span>
+            <span class="status-pill ${
+              String(s.status).toLowerCase().includes("siap")
+                ? "status-selesai"
+                : String(s.status).toLowerCase().includes("proses")
+                ? "status-proses"
+                : "status-baru"
+            }">${escapeHTML(s.status || "Menunggu")}</span>
+          </div>
+          <strong style="font-size:15.5px;">${escapeHTML(s.name)}</strong>
+          <span style="font-size:12.5px; color:var(--text-muted);">
+            NIK: <strong>${escapeHTML(s.nik || "-")}</strong> • WA: <strong>${escapeHTML(s.contact || "-")}</strong> • ${formatDateID(s.date)}
+          </span>
+          <span style="font-size:12.5px; color:var(--text-muted);">Alamat: ${escapeHTML(s.address || "-")}</span>
+          <p class="aspirasi-body">Keperluan: ${escapeHTML(s.purpose || "-")}</p>
+          ${
+            s.pdfUrl
+              ? `<a href="${escapeHTML(s.pdfUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:13px; color:var(--pink-deep); font-weight:700;">📄 Buka File Surat PDF di Google Drive →</a>`
+              : ""
+          }
+          <div class="form-grid" style="margin-top:6px;">
+            <div class="form-group">
+              <label>Status Pengajuan</label>
+              <select class="form-control surat-status-select">
+                <option value="Menunggu"${s.status === "Menunggu" ? " selected" : ""}>Menunggu</option>
+                <option value="Diproses"${s.status === "Diproses" ? " selected" : ""}>Diproses</option>
+                <option value="Siap Diambil"${s.status === "Siap Diambil" ? " selected" : ""}>Siap Diambil</option>
+                <option value="Ditolak"${s.status === "Ditolak" ? " selected" : ""}>Ditolak</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Catatan untuk Pemohon (Tampil di Web)</label>
+              <input type="text" class="form-control surat-note-input" value="${escapeHTML(s.note || "")}" placeholder="Contoh: Surat siap diambil, bawa KK asli..." />
+            </div>
+          </div>
+          <div class="notif-actions">
+            ${primaryBtn}
+            <button type="button" class="btn btn-outline btn-sm surat-save-btn">Simpan Status</button>
+            <button type="button" class="btn btn-danger btn-sm surat-del-btn">Hapus</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    adminSuratList.querySelectorAll(".notif-card").forEach((card) => {
+      const id = card.dataset.suratId;
+      const suratObj = cachedSuratList.find((x) => x.id === id);
+
+      // MODE MANUAL: Buat & Tinjau Surat dulu
+      const prevBtn = card.querySelector(".surat-preview-btn");
+      if (prevBtn && suratObj) {
+        prevBtn.addEventListener("click", async () => {
+          prevBtn.disabled = true;
+          prevBtn.textContent = "Membuat Draft Surat...";
+          let pdfUrl = suratObj.pdfUrl || "";
+          let nomorSurat = buildNomorSuratLocal(suratObj.id);
+          try {
+            const res = await postToAppsScript({
+              action: "generateSurat",
+              password: getAuthPassword(),
+              id,
+            });
+            if (res && res.ok) {
+              if (res.pdfUrl) pdfUrl = res.pdfUrl;
+              if (res.nomorSurat) nomorSurat = res.nomorSurat;
+            }
+          } catch {}
+          prevBtn.disabled = false;
+          prevBtn.textContent = "👁️ Buat & Tinjau Surat";
+
+          activePreviewSurat = { ...suratObj, pdfUrl };
+          if (suratPaperContent) suratPaperContent.innerHTML = buildOfficialSuratHtml(activePreviewSurat, nomorSurat);
+          if (suratDriveLink) {
+            if (pdfUrl) {
+              suratDriveLink.href = pdfUrl;
+              suratDriveLink.style.display = "inline-flex";
+            } else {
+              suratDriveLink.style.display = "none";
+            }
+          }
+          if (suratPreviewModal) suratPreviewModal.classList.add("open");
+        });
+      }
+
+      // MODE OTOMATIS: 1 Klik langsung buat PDF, setujui & buka WA pemohon
+      const autoBtn = card.querySelector(".surat-auto-btn");
+      if (autoBtn && suratObj) {
+        autoBtn.addEventListener("click", async () => {
+          autoBtn.disabled = true;
+          autoBtn.textContent = "Membuat PDF & Menyiapkan WA...";
+          let pdfUrl = suratObj.pdfUrl || "";
+          let nomorSurat = buildNomorSuratLocal(suratObj.id);
+          try {
+            const res = await postToAppsScript({
+              action: "approveAndGenerateSurat",
+              password: getAuthPassword(),
+              id,
+            });
+            if (res && res.ok) {
+              if (res.pdfUrl) pdfUrl = res.pdfUrl;
+              if (res.nomorSurat) nomorSurat = res.nomorSurat;
+            }
+          } catch {}
+
+          const note = `Surat disetujui (${nomorSurat}). Silakan cek WhatsApp Anda atau ambil di Kantor Desa.`;
+          const local = getSuratList().map((x) =>
+            x.id === id ? { ...x, status: "Siap Diambil", note, pdfUrl } : x
+          );
+          saveSuratList(local);
+
+          const waUrl = buildWaLink(suratObj.contact || "", buildSuratWaMessage(suratObj, nomorSurat, pdfUrl));
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+          showToast(
+            pdfUrl
+              ? "Surat PDF dibuat & link auto-download sudah masuk ke WA!"
+              : "WA dibuka! (Update & deploy ulang Apps Script agar link PDF otomatis masuk ke WA)"
+          );
+          loadNotifications();
+        });
+      }
+
+      card.querySelector(".surat-save-btn").addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const status = card.querySelector(".surat-status-select").value;
+        const note = card.querySelector(".surat-note-input").value.trim();
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          await postToAppsScript({
+            action: "updateSurat",
+            password: getAuthPassword(),
+            id,
+            status,
+            note,
+          });
+        } catch {}
+        const local = getSuratList().map((x) => (x.id === id ? { ...x, status, note } : x));
+        saveSuratList(local);
+        showToast("Status surat disimpan!");
+        loadNotifications();
+      });
+
+      card.querySelector(".surat-del-btn").addEventListener("click", async () => {
+        try {
+          await postToAppsScript({
+            action: "deleteSurat",
+            password: getAuthPassword(),
+            id,
+          });
+        } catch {}
+        saveSuratList(getSuratList().filter((x) => x.id !== id));
+        showToast("Data pengajuan surat dihapus.");
+        loadNotifications();
       });
     });
   }
@@ -171,6 +515,7 @@
     if (!notifPendingNewsList || !notifAspirasiList) return;
     let pendingNews = [];
     let aspirasi = typeof getAspirasiList === "function" ? getAspirasiList() : [];
+    let suratList = typeof getSuratList === "function" ? getSuratList() : [];
 
     try {
       const res = await postToAppsScript({
@@ -183,14 +528,20 @@
           aspirasi = res.aspirasi;
           saveAspirasiList(aspirasi);
         }
+        if (Array.isArray(res.surat)) {
+          suratList = res.surat;
+          saveSuratList(suratList);
+        }
       }
     } catch (err) {
       console.warn("Gagal memuat notifikasi:", err);
     }
 
     const newAspCount = aspirasi.filter((a) => String(a.status || "Baru").toLowerCase() === "baru").length;
-    updateNotifBadge(pendingNews.length + newAspCount);
-    renderNotifDropdown(pendingNews, aspirasi);
+    const newSuratCount = suratList.filter((s) => String(s.status || "Menunggu").toLowerCase() === "menunggu").length;
+    updateNotifBadge(pendingNews.length + newAspCount + newSuratCount);
+    renderNotifDropdown(pendingNews, aspirasi, suratList);
+    renderAdminSurat(suratList);
 
     // Render Berita Pending
     if (!pendingNews.length) {
@@ -402,6 +753,7 @@
   tabBtns.forEach((btn) => btn.addEventListener("click", () => activateTab(btn.dataset.tab)));
   if (location.hash === "#umkm") activateTab("tabUmkm");
   if (location.hash === "#struktur") activateTab("tabStruktur");
+  if (location.hash === "#surat") activateTab("tabSurat");
   if (location.hash === "#notif") activateTab("tabNotif");
 
   // Default date today

@@ -15,14 +15,28 @@
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
-            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
-            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
-            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
-            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
-            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
-            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="desaShieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E879A0"/>
+                <stop offset="100%" stop-color="#B9386B"/>
+              </linearGradient>
+              <linearGradient id="desaGoldGrad" x1="16" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFE08A"/>
+                <stop offset="100%" stop-color="#E6A93B"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 4L54 12V30C54 44.5 44.2 54.6 32 60C19.8 54.6 10 44.5 10 30V12L32 4Z" fill="url(#desaShieldGrad)" stroke="url(#desaGoldGrad)" stroke-width="2.6"/>
+            <path d="M32 8.2L50 14.8V30C50 42.1 41.9 50.8 32 55.6C22.1 50.8 14 42.1 14 30V14.8L32 8.2Z" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.2"/>
+            <path d="M32 13L33.4 16.2L36.8 16.5L34.2 18.8L35 22.1L32 20.3L29 22.1L29.8 18.8L27.2 16.5L30.6 16.2L32 13Z" fill="#FFE08A"/>
+            <path d="M18 32.5L32 23L46 32.5H18Z" fill="#FFFFFF"/>
+            <rect x="20" y="33.8" width="24" height="2.2" rx="1.1" fill="#FCE7F0"/>
+            <rect x="23" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="30.4" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="37.8" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="20" y="46.5" width="24" height="2.4" rx="1.2" fill="#FFE08A"/>
+            <path d="M19 42C19 48.5 24.5 52.5 31.2 53.6C27.5 50.8 24.8 48.4 22.6 44.2L19 42Z" fill="#FFE08A" fill-opacity="0.9"/>
+            <path d="M45 42C45 48.5 39.5 52.5 32.8 53.6C36.5 50.8 39.2 48.4 41.4 44.2L45 42Z" fill="#FFE08A" fill-opacity="0.9"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -65,6 +79,16 @@
           Portal digital Desa Panancangan, Kecamatan Cibadak, Kabupaten Lebak ini dirancang dan dikembangkan oleh
           mahasiswa <strong>Kelompok 14 KKM Tematik Universitas Sultan Ageng Tirtayasa (Untirta)</strong> periode Januari–Februari 2027.
         </p>
+        <div class="inst-logos-wrap">
+          <div class="inst-logos-bar" aria-label="Logo Instansi dan Kolaborasi KKM">
+            <img src="assets/logos/logo-banten.png" alt="Logo Provinsi Banten" title="Pemerintah Provinsi Banten" />
+            <img src="assets/logos/logo-lebak.png" alt="Logo Kabupaten Lebak" title="Pemerintah Kabupaten Lebak" />
+            <span class="logo-divider" aria-hidden="true"></span>
+            <img src="assets/logos/logo-diktisaintek.png" alt="Logo Diktisaintek Berdampak" title="Kemdiktisaintek — Diktisaintek Berdampak" />
+            <img src="assets/logos/logo-untirta.png" alt="Logo Untirta" title="Universitas Sultan Ageng Tirtayasa (Untirta)" />
+            <img src="assets/logos/logo-kkm.png" alt="Logo KKM Untirta" title="KKM Tematik Untirta Kelompok 14" />
+          </div>
+        </div>
       </div>
     </section>
 
@@ -77,7 +101,7 @@
         </div>
 
         <div class="dpl-wrap">
-          <div class="dpl-card">
+          <div class="dpl-card" id="dplCard" tabindex="0" role="button" aria-label="Lihat profil Dosen Pembimbing Lapangan Nabila Lailil Widiastuti, M.Pd.">
             <div class="dpl-avatar" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="12" cy="8" r="4" fill="#C94B7C"/>
@@ -105,34 +129,76 @@
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner">
-      <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
-      <span>Dikembangkan oleh Kelompok 14 KKM Tematik Untirta 2027 • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+    <div class="container">
+      <div class="footer-logos" aria-label="Logo Instansi">
+        <img src="assets/logos/logo-banten.png" alt="Logo Provinsi Banten" title="Pemerintah Provinsi Banten" />
+        <img src="assets/logos/logo-lebak.png" alt="Logo Kabupaten Lebak" title="Pemerintah Kabupaten Lebak" />
+        <span class="logo-divider" aria-hidden="true"></span>
+        <img src="assets/logos/logo-diktisaintek.png" alt="Logo Diktisaintek Berdampak" title="Kemdiktisaintek — Diktisaintek Berdampak" />
+        <img src="assets/logos/logo-untirta.png" alt="Logo Untirta" title="Universitas Sultan Ageng Tirtayasa" />
+        <img src="assets/logos/logo-kkm.png" alt="Logo KKM Untirta" title="KKM Tematik Untirta" />
+      </div>
+      <div class="footer-inner">
+        <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
+        <span>Dikembangkan oleh Kelompok 14 KKM Tematik Untirta 2027 • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+      </div>
     </div>
   </footer>
+
+  <!-- Modal Profil Pengembang dengan Bingkai Custom KKM 14 -->
+  <div class="dev-modal-backdrop" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalName">
+    <div class="dev-modal">
+      <button class="dev-modal-close" id="devModalClose" aria-label="Tutup jendela profil">×</button>
+
+      <div class="kkm-frame">
+        <span class="kkm-frame-corner tl" aria-hidden="true"></span>
+        <span class="kkm-frame-corner tr" aria-hidden="true"></span>
+        <span class="kkm-frame-corner bl" aria-hidden="true"></span>
+        <span class="kkm-frame-corner br" aria-hidden="true"></span>
+        <div class="kkm-frame-top-pill">KKM Tematik Untirta</div>
+        <div class="kkm-frame-photo" id="devModalPhoto"></div>
+        <div class="kkm-frame-bottom-ribbon">Kelompok 14 • Panancangan 2027</div>
+      </div>
+
+      <div class="dev-modal-info">
+        <span class="badge" id="devModalBadge">Kelompok 14 • KKM Tematik Untirta</span>
+        <h3 id="devModalName">Nama Anggota</h3>
+        <div class="dev-modal-major" id="devModalMajor">Jurusan • Angkatan</div>
+        <div class="dev-modal-divider"></div>
+        <div class="dev-quote-box">
+          <span class="dev-quote-mark" aria-hidden="true">“</span>
+          <p class="dev-quote-text" id="devModalQuote">Kata-kata pengabdian.</p>
+        </div>
+        <div class="dev-modal-nav" id="devModalNav">
+          <button type="button" class="btn btn-outline btn-sm" id="devModalPrev">← Sebelumnya</button>
+          <button type="button" class="btn btn-primary btn-sm" id="devModalNext">Berikutnya →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
       const TEAM_MEMBERS = [
         // Urutan pertama di barisan atas: Kurnia Adi Wijaya
-        { name: "Kurnia Adi Wijaya", major: "Pendidikan Fisika", year: "2024", photo: "assets/tim/adi.jpg" },
-        { name: "Abdillah Muhammad Arrafi", major: "Teknik Metalurgi", year: "2024", photo: "assets/tim/arrafi.jpg" },
-        { name: "Andini Herawati", major: "Pendidikan Ilmu Pengetahuan Alam", year: "2024", photo: "assets/tim/andini.jpg" },
-        { name: "Annisa Sekar Lestari", major: "Ilmu Pemerintahan", year: "2024", photo: "assets/tim/nisa.jpg" },
-        { name: "Bunga Chaerunnisa", major: "Hukum", year: "2024", photo: "assets/tim/bunga.jpg" },
-        { name: "Hana Yosi Febryanti", major: "Teknik Elektro", year: "2024", photo: "assets/tim/hana.jpg" },
-        { name: "Muhammad Assabil Halid Lubis", major: "Teknologi Pangan", year: "2024", photo: "assets/tim/abeeel.jpg" },
-        { name: "Nafshan Azka Tammam", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/azka.jpg" },
-        { name: "Najwa Alyafitri", major: "Statistika", year: "2024", photo: "assets/tim/najwa.jpg" },
-        { name: "Nazaraya Depriana", major: "Teknologi Pangan", year: "2024", photo: "assets/tim/rayaa.jpg" },
-        { name: "Nejatun Alpiah", major: "Agroekoteknologi", year: "2024", photo: "assets/tim/nejatun.jpg" },
-        { name: "Nur Annisa Fauzianah", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/anna.jpg" },
-        { name: "Oktaviani Rahmawati", major: "Agroekoteknologi", year: "2024", photo: "assets/tim/oktavia.jpg" },
-        { name: "Pandu Haidar Sanjaya", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/pandu-haidar.jpg" },
-        { name: "Putri Jaskia Fatimah", major: "Hukum", year: "2024", photo: "assets/tim/putri-jaskia.jpg" },
-        { name: "Siti Zalfa Nadhifah", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/zee.jpg" },
-        { name: "Wulidatul Aqillah", major: "Pendidikan Ilmu Pengetahuan Alam", year: "2024", photo: "assets/tim/aqeella.jpg" },
-        { name: "Muhammad Nahser Fuad", major: "Administrasi Publik", year: "2023", photo: "" },
+        { name: "Kurnia Adi Wijaya", major: "Pendidikan Fisika", year: "2024", photo: "assets/tim/adi.jpg", quote: "Mengabdi bukan sekadar hadir, tetapi meninggalkan jejak digital dan karya nyata yang terus bermanfaat bagi warga Desa Panancangan." },
+        { name: "Abdillah Muhammad Arrafi", major: "Teknik Metalurgi", year: "2024", photo: "assets/tim/arrafi.jpg", quote: "Kolaborasi kecil bersama masyarakat adalah fondasi perubahan besar yang berkelanjutan untuk kemajuan desa." },
+        { name: "Andini Herawati", major: "Pendidikan Ilmu Pengetahuan Alam", year: "2024", photo: "assets/tim/andini.jpg", quote: "Ilmu yang paling bermakna adalah ilmu yang dibagikan dengan tulus dan dirasakan langsung manfaatnya oleh warga." },
+        { name: "Annisa Sekar Lestari", major: "Ilmu Pemerintahan", year: "2024", photo: "assets/tim/nisa.jpg", quote: "Pelayanan desa yang terbuka dan mudah diakses adalah langkah awal membangun kepercayaan dan kemajuan bersama." },
+        { name: "Bunga Chaerunnisa", major: "Hukum", year: "2024", photo: "assets/tim/bunga.jpg", quote: "Kesadaran dan kebersamaan warga adalah kekuatan utama dalam menjaga harmoni kehidupan bermasyarakat di desa." },
+        { name: "Hana Yosi Febryanti", major: "Teknik Elektro", year: "2024", photo: "assets/tim/hana.jpg", quote: "Teknologi hadir bukan untuk menggantikan kebersamaan, melainkan untuk mempermudah setiap langkah dan potensi warga desa." },
+        { name: "Muhammad Assabil Halid Lubis", major: "Teknologi Pangan", year: "2024", photo: "assets/tim/abeeel.jpg", quote: "Potensi lokal dan olahan UMKM Desa Panancangan punya nilai besar jika terus dijaga kualitas dan promosinya." },
+        { name: "Nafshan Azka Tammam", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/azka.jpg", quote: "Setiap cerita baik dari desa pantas disuarakan dengan kreatif agar semakin dikenal luas dan menginspirasi." },
+        { name: "Najwa Alyafitri", major: "Statistika", year: "2024", photo: "assets/tim/najwa.jpg", quote: "Data yang rapi dan informasi yang akurat membantu desa merencanakan setiap program dengan lebih tepat sasaran." },
+        { name: "Nazaraya Depriana", major: "Teknologi Pangan", year: "2024", photo: "assets/tim/rayaa.jpg", quote: "Kepemimpinan yang baik tumbuh dari kebersamaan, saling mendengar, dan bergerak bersama masyarakat Desa Panancangan." },
+        { name: "Nejatun Alpiah", major: "Agroekoteknologi", year: "2024", photo: "assets/tim/nejatun.jpg", quote: "Alam dan tanah Desa Panancangan adalah anugerah yang perlu terus dirawat agar memberi keberkahan bagi generasi mendatang." },
+        { name: "Nur Annisa Fauzianah", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/anna.jpg", quote: "Komunikasi yang hangat menjembatani gagasan mahasiswa dan harapan warga menjadi aksi nyata yang berkesan." },
+        { name: "Oktaviani Rahmawati", major: "Agroekoteknologi", year: "2024", photo: "assets/tim/oktavia.jpg", quote: "Dari desa kita belajar arti ketekunan, kesederhanaan, dan semangat gotong royong yang tak lekang oleh waktu." },
+        { name: "Pandu Haidar Sanjaya", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/pandu-haidar.jpg", quote: "Setiap dokumentasi dan karya visual yang kami buat adalah kenangan sekaligus bukti nyata pengabdian Kelompok 14." },
+        { name: "Putri Jaskia Fatimah", major: "Hukum", year: "2024", photo: "assets/tim/putri-jaskia.jpg", quote: "Pengabdian mengajarkan kami bahwa kontribusi terbaik selalu dimulai dari kepedulian dan ketulusan hati." },
+        { name: "Siti Zalfa Nadhifah", major: "Ilmu Komunikasi", year: "2024", photo: "assets/tim/zee.jpg", quote: "Kreativitas yang dipadukan dengan semangat kebersamaan mampu membawa wajah baru yang segar bagi Desa Panancangan." },
+        { name: "Wulidatul Aqillah", major: "Pendidikan Ilmu Pengetahuan Alam", year: "2024", photo: "assets/tim/aqeella.jpg", quote: "Belajar langsung bersama warga desa adalah pengalaman paling berharga yang tidak tergantikan di ruang kelas." },
+        { name: "Muhammad Nahser Fuad", major: "Administrasi Publik", year: "2023", photo: "", quote: "Tata kelola yang tertib dan semangat kolaborasi menjadi kunci keberhasilan setiap program pengabdian di masyarakat." },
       ];
 
       const placeholderAvatar = `
@@ -142,12 +208,12 @@
         </svg>`;
 
       const grid = document.getElementById("teamGrid");
-      grid.innerHTML = TEAM_MEMBERS.map((m) => {
+      grid.innerHTML = TEAM_MEMBERS.map((m, idx) => {
         const photoHtml = m.photo
           ? `<img src="${m.photo}" alt="${m.name}" loading="lazy" />`
           : placeholderAvatar;
         return `
-          <article class="member-card">
+          <article class="member-card" data-member-idx="${idx}" tabindex="0" role="button" aria-label="Lihat profil ${m.name}">
             <div class="member-photo">${photoHtml}</div>
             <div class="member-info">
               <h3>${m.name}</h3>
@@ -155,6 +221,101 @@
             </div>
           </article>`;
       }).join("");
+
+      const DPL_PROFILE = {
+        badge: "Dosen Pembimbing Lapangan • KKM Untirta",
+        name: "Nabila Lailil Widiastuti, M.Pd.",
+        major: "Pendidikan Kimia • FKIP Untirta",
+        photo: "",
+        quote: "Semoga kehadiran Kelompok 14 KKM Tematik Untirta di Desa Panancangan membawa manfaat nyata, mempererat sinergi kampus dan masyarakat, serta meninggalkan karya digital yang berkelanjutan."
+      };
+
+      const modal = document.getElementById("devModal");
+      const modalBadge = document.getElementById("devModalBadge");
+      const modalPhoto = document.getElementById("devModalPhoto");
+      const modalName = document.getElementById("devModalName");
+      const modalMajor = document.getElementById("devModalMajor");
+      const modalQuote = document.getElementById("devModalQuote");
+      const modalNav = document.getElementById("devModalNav");
+      const btnClose = document.getElementById("devModalClose");
+      const btnPrev = document.getElementById("devModalPrev");
+      const btnNext = document.getElementById("devModalNext");
+      const dplCard = document.getElementById("dplCard");
+      let currentIdx = 0;
+      let isDplOpen = false;
+
+      function openDplModal() {
+        isDplOpen = true;
+        modalBadge.textContent = DPL_PROFILE.badge;
+        modalPhoto.innerHTML = DPL_PROFILE.photo
+          ? `<img src="${DPL_PROFILE.photo}" alt="${DPL_PROFILE.name}" />`
+          : placeholderAvatar;
+        modalName.textContent = DPL_PROFILE.name;
+        modalMajor.textContent = DPL_PROFILE.major;
+        modalQuote.textContent = DPL_PROFILE.quote;
+        modalNav.style.display = "none";
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function openMemberModal(idx) {
+        isDplOpen = false;
+        currentIdx = (idx + TEAM_MEMBERS.length) % TEAM_MEMBERS.length;
+        const m = TEAM_MEMBERS[currentIdx];
+        modalBadge.textContent = "Kelompok 14 • KKM Tematik Untirta";
+        modalPhoto.innerHTML = m.photo
+          ? `<img src="${m.photo}" alt="${m.name}" />`
+          : placeholderAvatar;
+        modalName.textContent = m.name;
+        modalMajor.textContent = `${m.major} • Angkatan ${m.year}`;
+        modalQuote.textContent = m.quote;
+        modalNav.style.display = "flex";
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeMemberModal() {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      if (dplCard) {
+        dplCard.addEventListener("click", openDplModal);
+        dplCard.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDplModal();
+          }
+        });
+      }
+
+      grid.addEventListener("click", (e) => {
+        const card = e.target.closest(".member-card");
+        if (!card) return;
+        openMemberModal(Number(card.dataset.memberIdx || 0));
+      });
+
+      grid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest(".member-card");
+          if (!card) return;
+          e.preventDefault();
+          openMemberModal(Number(card.dataset.memberIdx || 0));
+        }
+      });
+
+      btnClose.addEventListener("click", closeMemberModal);
+      btnPrev.addEventListener("click", () => openMemberModal(currentIdx - 1));
+      btnNext.addEventListener("click", () => openMemberModal(currentIdx + 1));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeMemberModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (!modal.classList.contains("open")) return;
+        if (e.key === "Escape") closeMemberModal();
+        else if (!isDplOpen && e.key === "ArrowLeft") openMemberModal(currentIdx - 1);
+        else if (!isDplOpen && e.key === "ArrowRight") openMemberModal(currentIdx + 1);
+      });
 
     })();
   </script>

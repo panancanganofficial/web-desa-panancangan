@@ -568,11 +568,132 @@
   }
   if (typeof getAspirasiList === "function") renderAspirasiPublic();
 
+  // ---------- Pengajuan Layanan Surat Online (kontak.html) ----------
+  const suratForm = document.getElementById("suratForm");
+  const suratPublicList = document.getElementById("suratPublicList");
+  const suratContactInput = document.getElementById("suratContact");
+
+  // Otomatis bersihkan angka 0 / 62 di awal saat warga mengetik nomor WA setelah prefix +62
+  if (suratContactInput) {
+    suratContactInput.addEventListener("input", () => {
+      let digits = suratContactInput.value.replace(/[^\d]/g, "");
+      if (digits.startsWith("620")) digits = digits.slice(3);
+      else if (digits.startsWith("62")) digits = digits.slice(2);
+      else if (digits.startsWith("0")) digits = digits.slice(1);
+      suratContactInput.value = digits;
+    });
+  }
+
+  function suratStatusClass(st) {
+    const s = String(st || "Menunggu").toLowerCase();
+    if (s.includes("siap") || s.includes("selesai")) return "status-selesai";
+    if (s.includes("proses")) return "status-proses";
+    if (s.includes("tolak")) return "status-baru";
+    return "status-baru";
+  }
+
+  function renderSuratPublic() {
+    if (!suratPublicList || typeof getSuratList !== "function") return;
+    const list = getSuratList();
+    if (!list.length) {
+      suratPublicList.innerHTML = `<p class="section-sub">Belum ada pengajuan surat masuk. Silakan isi formulir di samping untuk mengajukan surat.</p>`;
+      return;
+    }
+    suratPublicList.innerHTML = list
+      .slice(0, 12)
+      .map(
+        (s) => `
+      <article class="aspirasi-card" style="padding:16px 18px;">
+        <div class="aspirasi-head">
+          <span class="badge">${escapeHTML(s.id || "SRT")} • ${escapeHTML(s.type)}</span>
+          <span class="status-pill ${suratStatusClass(s.status)}">${escapeHTML(s.status || "Menunggu")}</span>
+        </div>
+        <div style="font-size:15px; font-weight:800; color:var(--text-dark);">${escapeHTML(s.name)}</div>
+        <div style="font-size:12.5px; color:var(--text-muted);">${escapeHTML(s.address || "-")} • ${formatDateID(s.date)}</div>
+        ${s.purpose ? `<p class="aspirasi-body" style="font-size:13.5px; margin-top:2px;">Keperluan: ${escapeHTML(s.purpose)}</p>` : ""}
+        ${
+          s.note
+            ? `<div class="aspirasi-reply"><strong>Catatan Petugas Desa:</strong>${escapeHTML(s.note)}</div>`
+            : ""
+        }
+      </article>`
+      )
+      .join("");
+  }
+
+  if (suratForm) {
+    suratForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("suratSubmitBtn");
+      const name = document.getElementById("suratName").value.trim();
+      const nik = document.getElementById("suratNik").value.trim();
+      const rawContact = document.getElementById("suratContact").value.trim();
+      const normalizedWa = typeof normalizeIndonesiaPhone === "function" ? normalizeIndonesiaPhone(rawContact) : rawContact;
+      const contact = normalizedWa ? "+" + normalizedWa : rawContact;
+      const address = document.getElementById("suratAddress").value.trim();
+      const type = document.getElementById("suratType").value;
+      const purpose = document.getElementById("suratPurpose").value.trim();
+
+      if (!name || !nik || !contact) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Mengirim Pengajuan...";
+      }
+
+      const localItem = {
+        id: "SRT-" + String((getSuratList().length || 0) + 1).padStart(3, "0"),
+        date: new Date().toISOString().slice(0, 10),
+        name,
+        address,
+        type,
+        purpose,
+        status: "Menunggu",
+        note: "",
+      };
+
+      let savedItem = localItem;
+      let synced = false;
+      try {
+        if (typeof postToAppsScript === "function") {
+          const res = await postToAppsScript({
+            action: "addSurat",
+            item: { name, nik, contact, address, type, purpose },
+          });
+          if (res && res.ok && res.item) {
+            savedItem = res.item;
+            synced = true;
+          }
+        }
+      } catch (err) {
+        console.warn("Pengajuan surat fallback ke lokal:", err);
+      }
+
+      const list = getSuratList();
+      list.unshift(savedItem);
+      saveSuratList(list);
+      renderSuratPublic();
+
+      suratForm.reset();
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Ajukan Surat Sekarang";
+      }
+      showToast(
+        synced
+          ? `Pengajuan ${savedItem.id} terkirim ke Kantor Desa & tampil di daftar antrean!`
+          : `Pengajuan ${savedItem.id} berhasil dicatat!`
+      );
+    });
+  }
+
+  if (typeof getSuratList === "function") renderSuratPublic();
+
   // ---------- Lightbox Zoom & Geser Foto (Full-Screen) ----------
   (function initPhotoLightbox() {
     const style = document.createElement("style");
     style.textContent = `
-      .hero-photo img, .member-photo img, .article-hero-img, .org-avatar img, .card-photo img {
+      .hero-photo img, .article-hero-img, .org-avatar img, .card-photo img {
         cursor: zoom-in;
       }
       .lb-overlay {
@@ -770,8 +891,9 @@
       if (e.key === "Escape" && overlay.classList.contains("open")) closeLightbox();
     });
 
-    // Delegated click listener for ALL zoomable photos (Beranda, Profil, UMKM, Berita, Detail Berita, Pengembang)
-    const selector = ".hero-photo img, .member-photo img, .article-hero-img, .org-avatar img, .card-photo img";
+    // Delegated click listener for zoomable photos (Beranda, Profil, UMKM, Berita, Detail Berita)
+    // Foto di halaman Pengembang membuka Modal Profil Pengembang dengan Bingkai KKM 14
+    const selector = ".hero-photo img, .article-hero-img, .org-avatar img, .card-photo img";
     document.addEventListener("click", (e) => {
       const img = e.target.closest(selector);
       if (!img || !img.src) return;
@@ -796,7 +918,7 @@
             saveStrukturList(all.struktur);
             renderOrgChart();
           }
-          if (Array.isArray(all.umkm) && all.umkm.length) {
+          if (Array.isArray(all.umkm)) {
             saveUmkmList(all.umkm);
             renderUmkm();
           }
@@ -808,6 +930,10 @@
           if (Array.isArray(all.aspirasi) && typeof saveAspirasiList === "function") {
             saveAspirasiList(all.aspirasi);
             renderAspirasiPublic();
+          }
+          if (Array.isArray(all.surat) && typeof saveSuratList === "function") {
+            saveSuratList(all.surat);
+            renderSuratPublic();
           }
           return;
         }

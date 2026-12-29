@@ -14,14 +14,28 @@
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
-            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
-            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
-            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
-            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
-            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
-            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="desaShieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E879A0"/>
+                <stop offset="100%" stop-color="#B9386B"/>
+              </linearGradient>
+              <linearGradient id="desaGoldGrad" x1="16" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFE08A"/>
+                <stop offset="100%" stop-color="#E6A93B"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 4L54 12V30C54 44.5 44.2 54.6 32 60C19.8 54.6 10 44.5 10 30V12L32 4Z" fill="url(#desaShieldGrad)" stroke="url(#desaGoldGrad)" stroke-width="2.6"/>
+            <path d="M32 8.2L50 14.8V30C50 42.1 41.9 50.8 32 55.6C22.1 50.8 14 42.1 14 30V14.8L32 8.2Z" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.2"/>
+            <path d="M32 13L33.4 16.2L36.8 16.5L34.2 18.8L35 22.1L32 20.3L29 22.1L29.8 18.8L27.2 16.5L30.6 16.2L32 13Z" fill="#FFE08A"/>
+            <path d="M18 32.5L32 23L46 32.5H18Z" fill="#FFFFFF"/>
+            <rect x="20" y="33.8" width="24" height="2.2" rx="1.1" fill="#FCE7F0"/>
+            <rect x="23" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="30.4" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="37.8" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="20" y="46.5" width="24" height="2.4" rx="1.2" fill="#FFE08A"/>
+            <path d="M19 42C19 48.5 24.5 52.5 31.2 53.6C27.5 50.8 24.8 48.4 22.6 44.2L19 42Z" fill="#FFE08A" fill-opacity="0.9"/>
+            <path d="M45 42C45 48.5 39.5 52.5 32.8 53.6C36.5 50.8 39.2 48.4 41.4 44.2L45 42Z" fill="#FFE08A" fill-opacity="0.9"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -82,7 +96,47 @@
         <button type="button" class="filter-pill active" data-tab="tabNews">Kelola Berita</button>
         <button type="button" class="filter-pill" data-tab="tabUmkm">Kelola UMKM</button>
         <button type="button" class="filter-pill" data-tab="tabStruktur">Struktur &amp; Profil Desa</button>
+        <button type="button" class="filter-pill" data-tab="tabSurat">Layanan Surat</button>
         <button type="button" class="filter-pill" data-tab="tabNotif">Bilik Pengaduan</button>
+      </div>
+
+      <!-- TAB: LAYANAN SURAT ONLINE -->
+      <div class="admin-card tab-panel" id="tabSurat" style="display:none;">
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;">
+          <span class="badge" style="align-self:flex-start;">Administrasi Warga</span>
+          <h2 style="font-size:26px; font-weight:800;">Pengajuan Layanan Surat Online</h2>
+          <p style="font-size:14px; color:var(--text-muted);">
+            Pilih mode pengujian di bawah: <strong>Mode Manual</strong> (tinjau isi surat dulu baru kirim WA) atau <strong>Mode Otomatis</strong> (1 klik langsung buat surat PDF &amp; kirim WA pemohon).
+          </p>
+        </div>
+
+        <div class="surat-mode-bar" role="group" aria-label="Pilih mode pemrosesan surat">
+          <button type="button" class="surat-mode-btn active" id="modeManualBtn" data-surat-mode="manual">
+            👁️ Mode Manual (Tinjau Surat Dulu)
+          </button>
+          <button type="button" class="surat-mode-btn" id="modeAutoBtn" data-surat-mode="auto">
+            ⚡ Mode Otomatis (1 Klik Setujui &amp; Kirim WA)
+          </button>
+        </div>
+
+        <div class="admin-list" id="adminSuratList" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- MODAL PREVIEW SURAT RESMI (MODE MANUAL) -->
+      <div class="modal-backdrop" id="suratPreviewModal" role="dialog" aria-modal="true" aria-labelledby="suratPreviewTitle">
+        <div class="modal" style="width:min(100%, 760px);">
+          <button type="button" class="modal-close" id="suratPreviewClose" aria-label="Tutup preview surat">×</button>
+          <div>
+            <span class="badge">Tinjau Surat Resmi</span>
+            <h3 id="suratPreviewTitle" style="margin-top:8px;">Preview Surat Desa Panancangan</h3>
+          </div>
+          <div class="surat-paper" id="suratPaperContent"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" id="suratPrintBtn">🖨️ Cetak / Simpan PDF</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" id="suratDriveLink" style="display:none;">📄 Buka PDF Drive</a>
+            <button type="button" class="btn btn-wa btn-sm" id="suratApproveSendBtn">✅ Setujui &amp; Kirim ke WA Pemohon</button>
+          </div>
+        </div>
       </div>
 
       <!-- TAB: BILIK PENGADUAN & TINJAUAN BERITA (Dibuka saat klik notifikasi/tab) -->

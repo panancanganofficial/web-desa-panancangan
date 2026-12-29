@@ -15,6 +15,7 @@ const STORAGE_KEYS = {
   AUTH: "panancangan_admin_auth_v1",
   MESSAGES: "panancangan_messages_v1",
   ASPIRASI: "panancangan_aspirasi_v1",
+  SURAT: "panancangan_surat_v1",
 };
 
 const VILLAGE_INFO = {
@@ -492,6 +493,19 @@ function saveAspirasiList(list) {
   localStorage.setItem(STORAGE_KEYS.ASPIRASI, JSON.stringify(list || []));
 }
 
+function getSuratList() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.SURAT);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSuratList(list) {
+  localStorage.setItem(STORAGE_KEYS.SURAT, JSON.stringify(list || []));
+}
+
 function formatRupiah(amount) {
   return "Rp" + Number(amount || 0).toLocaleString("id-ID");
 }
@@ -516,10 +530,22 @@ function escapeHTML(str) {
     .replaceAll("'", "&#39;");
 }
 
-function buildWaLink(phone, text) {
-  let cleanPhone = String(phone || VILLAGE_INFO.whatsappAdmin).replace(/[^\d]/g, "");
-  if (cleanPhone.startsWith("0")) {
-    cleanPhone = "62" + cleanPhone.slice(1);
+function normalizeIndonesiaPhone(phone) {
+  let d = String(phone || "").replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (d.startsWith("620")) {
+    d = "62" + d.slice(3);
+  } else if (d.startsWith("62")) {
+    // sudah format 62...
+  } else if (d.startsWith("0")) {
+    d = "62" + d.slice(1);
+  } else if (d.startsWith("8")) {
+    d = "62" + d;
   }
+  return d;
+}
+
+function buildWaLink(phone, text) {
+  const cleanPhone = normalizeIndonesiaPhone(phone) || normalizeIndonesiaPhone(VILLAGE_INFO.whatsappAdmin);
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
 }

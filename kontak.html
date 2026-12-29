@@ -15,14 +15,28 @@
     <div class="container nav-inner">
       <a href="index.html" class="brand">
         <div class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 17C5 10.5 10.8 6 18 6C25.2 6 31 10.5 31 17C31 18.65 29.65 20 28 20H8C6.35 20 5 18.65 5 17Z" fill="#FFFFFF"/>
-            <circle cx="13" cy="13" r="2" fill="#F9D5E5"/>
-            <circle cx="22.5" cy="11.5" r="1.6" fill="#FCE7F0"/>
-            <circle cx="24" cy="16" r="1.3" fill="#F9D5E5"/>
-            <path d="M13.5 20H22.5V26.5C22.5 28.43 20.93 30 19 30H17C15.07 30 13.5 28.43 13.5 26.5V20Z" fill="#FFFFFF"/>
-            <path d="M18 29C14 29 10.5 27.5 8.5 25C11.5 24.5 15 25.5 18 29Z" fill="#FCE7F0"/>
-            <path d="M18 29C22 29 25.5 27.5 27.5 25C24.5 24.5 21 25.5 18 29Z" fill="#FCE7F0"/>
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="desaShieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E879A0"/>
+                <stop offset="100%" stop-color="#B9386B"/>
+              </linearGradient>
+              <linearGradient id="desaGoldGrad" x1="16" y1="10" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFE08A"/>
+                <stop offset="100%" stop-color="#E6A93B"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 4L54 12V30C54 44.5 44.2 54.6 32 60C19.8 54.6 10 44.5 10 30V12L32 4Z" fill="url(#desaShieldGrad)" stroke="url(#desaGoldGrad)" stroke-width="2.6"/>
+            <path d="M32 8.2L50 14.8V30C50 42.1 41.9 50.8 32 55.6C22.1 50.8 14 42.1 14 30V14.8L32 8.2Z" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.2"/>
+            <path d="M32 13L33.4 16.2L36.8 16.5L34.2 18.8L35 22.1L32 20.3L29 22.1L29.8 18.8L27.2 16.5L30.6 16.2L32 13Z" fill="#FFE08A"/>
+            <path d="M18 32.5L32 23L46 32.5H18Z" fill="#FFFFFF"/>
+            <rect x="20" y="33.8" width="24" height="2.2" rx="1.1" fill="#FCE7F0"/>
+            <rect x="23" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="30.4" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="37.8" y="37" width="3.2" height="9" rx="1" fill="#FFFFFF"/>
+            <rect x="20" y="46.5" width="24" height="2.4" rx="1.2" fill="#FFE08A"/>
+            <path d="M19 42C19 48.5 24.5 52.5 31.2 53.6C27.5 50.8 24.8 48.4 22.6 44.2L19 42Z" fill="#FFE08A" fill-opacity="0.9"/>
+            <path d="M45 42C45 48.5 39.5 52.5 32.8 53.6C36.5 50.8 39.2 48.4 41.4 44.2L45 42Z" fill="#FFE08A" fill-opacity="0.9"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -60,10 +74,14 @@
       <div class="container page-hero-inner">
         <div class="breadcrumb"><a href="index.html">Beranda</a> / <span>Kontak</span></div>
         <span class="badge">Layanan &amp; Lokasi</span>
-        <h1>Hubungi Desa Panancangan</h1>
+        <h1>Hubungi &amp; Layanan Desa Panancangan</h1>
         <p>
-          Informasi alamat kantor desa, peta lokasi, jam pelayanan, serta saluran pesan dan aspirasi warga.
+          Informasi alamat kantor desa, panduan layanan administrasi surat-menyurat, jam pelayanan, serta bilik pengaduan dan aspirasi warga.
         </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a href="#layanan-surat" class="btn btn-primary btn-sm">📄 Panduan Layanan Surat</a>
+          <a href="#aspirasi" class="btn btn-outline btn-sm">💬 Bilik Pengaduan Publik</a>
+        </div>
       </div>
     </section>
 
@@ -118,7 +136,181 @@
       </div>
     </section>
 
-    <section class="section section-blush" id="aspirasi">
+    <section class="section section-blush" id="layanan-surat">
+      <div class="container">
+        <div class="section-header-center" style="margin-bottom:28px;">
+          <span class="badge">Administrasi Desa</span>
+          <h2>Panduan Layanan Surat-Menyurat</h2>
+          <p class="section-sub">Persyaratan umum pengurusan surat keterangan di Kantor Desa Panancangan. Siapkan berkas berikut sebelum datang ke kantor desa.</p>
+        </div>
+
+        <div class="surat-steps">
+          <div class="surat-step">
+            <div class="surat-step-num">1</div>
+            <div>
+              <strong>Minta Pengantar RT/RW</strong>
+              <span>Siapkan surat pengantar dari Ketua RT &amp; RW setempat beserta fotokopi KTP dan KK.</span>
+            </div>
+          </div>
+          <div class="surat-step">
+            <div class="surat-step-num">2</div>
+            <div>
+              <strong>Datang ke Kantor Desa</strong>
+              <span>Bawa berkas pada jam pelayanan (<span data-info="jam_layanan">Senin–Jumat, 08.00–15.00 WIB</span>).</span>
+            </div>
+          </div>
+          <div class="surat-step">
+            <div class="surat-step-num">3</div>
+            <div>
+              <strong>Verifikasi &amp; Surat Terbit</strong>
+              <span>Petugas memverifikasi data dan surat ditandatangani Kepala Desa/Sekdes.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="surat-grid">
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">🪪</div>
+              <h3>Pengantar KTP &amp; Kartu Keluarga</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Fotokopi Kartu Keluarga (KK)</li>
+              <li>KTP lama / Surat Kehilangan Polisi (jika hilang/rusak)</li>
+              <li>Akta Kelahiran / Buku Nikah (untuk perubahan data KK)</li>
+            </ul>
+          </article>
+
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">🏠</div>
+              <h3>Surat Keterangan Domisili</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Fotokopi KTP &amp; Kartu Keluarga (KK)</li>
+              <li>Pas foto 3×4 (1–2 lembar jika diperlukan)</li>
+              <li>Surat pindah (khusus warga pendatang baru)</li>
+            </ul>
+          </article>
+
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">🏪</div>
+              <h3>Surat Keterangan Usaha (SKU)</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Fotokopi KTP &amp; Kartu Keluarga (KK) pemilik usaha</li>
+              <li>Informasi jenis usaha, nama usaha, dan alamat lokasi usaha</li>
+              <li>Foto tempat/produk usaha (opsional jika diminta)</li>
+            </ul>
+          </article>
+
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">🤝</div>
+              <h3>Surat Keterangan Tidak Mampu (SKTM)</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Fotokopi KTP &amp; Kartu Keluarga (KK)</li>
+              <li>Keterangan keperluan (pendidikan / kesehatan / bantuan)</li>
+              <li>Kartu KIS/KIP/DTKS (jika memiliki)</li>
+            </ul>
+          </article>
+
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">📋</div>
+              <h3>Keterangan Kelahiran / Kematian</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Surat keterangan dari Bidan / Puskesmas / Rumah Sakit</li>
+              <li>Fotokopi KTP &amp; KK orang tua / almarhum</li>
+              <li>Fotokopi KTP 2 orang saksi &amp; Buku Nikah (untuk kelahiran)</li>
+            </ul>
+          </article>
+
+          <article class="surat-card">
+            <div class="surat-card-head">
+              <div class="surat-icon" aria-hidden="true">💍</div>
+              <h3>Surat Pengantar Nikah (N1–N4)</h3>
+            </div>
+            <ul class="surat-req-list">
+              <li>Surat Pengantar RT/RW setempat</li>
+              <li>Fotokopi KTP &amp; KK calon pengantin serta orang tua</li>
+              <li>Fotokopi Akta Kelahiran / Ijazah terakhir</li>
+              <li>Pas foto latar biru 2×3 &amp; 4×6 (masing-masing 3 lembar)</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="surat-note">
+          <strong>Catatan:</strong> Persyaratan di atas adalah panduan umum administrasi desa. Untuk kebutuhan surat khusus atau penyesuaian terbaru, silakan konfirmasi langsung ke petugas di Kantor Desa Panancangan.
+        </div>
+
+        <!-- FORM PENGAJUAN SURAT ONLINE + DAFTAR STATUS -->
+        <div class="two-col" style="margin-top:32px; align-items:start;">
+          <div class="detail-card">
+            <span class="badge" style="align-self:flex-start;">Formulir Online</span>
+            <h3>Ajukan Pembuatan Surat</h3>
+            <p class="section-sub">Isi data pengajuan di bawah ini agar petugas desa dapat menyiapkan surat Anda lebih cepat. NIK &amp; nomor WA hanya terlihat oleh admin desa.</p>
+            <form id="suratForm" style="display:flex; flex-direction:column; gap:13px;">
+              <div class="form-group">
+                <label for="suratName">Nama Lengkap Pemohon</label>
+                <input type="text" id="suratName" class="form-control" placeholder="Sesuai KTP" required />
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="suratNik">NIK (Privat Admin)</label>
+                  <input type="text" id="suratNik" class="form-control" placeholder="16 digit NIK" maxlength="20" required />
+                </div>
+                <div class="form-group">
+                  <label for="suratContact">No. WhatsApp (Privat)</label>
+                  <div class="phone-input-group">
+                    <span class="phone-prefix">+62</span>
+                    <input type="tel" id="suratContact" class="form-control" inputmode="numeric" placeholder="81234567890" required />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="suratAddress">Kampung / RT / RW</label>
+                <input type="text" id="suratAddress" class="form-control" placeholder="Contoh: Kp. Panancangan RT 01 / RW 01" required />
+              </div>
+              <div class="form-group">
+                <label for="suratType">Jenis Surat yang Diajukan</label>
+                <select id="suratType" class="form-control" required>
+                  <option value="Pengantar KTP & KK">Pengantar KTP &amp; Kartu Keluarga</option>
+                  <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+                  <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+                  <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                  <option value="Keterangan Kelahiran / Kematian">Keterangan Kelahiran / Kematian</option>
+                  <option value="Surat Pengantar Nikah (N1–N4)">Surat Pengantar Nikah (N1–N4)</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="suratPurpose">Keperluan / Keterangan Tambahan</label>
+                <textarea id="suratPurpose" class="form-control" style="min-height:84px;" placeholder="Contoh: Untuk persyaratan beasiswa / pendaftaran UMKM / pembuatan rekening..." required></textarea>
+              </div>
+              <button type="submit" id="suratSubmitBtn" class="btn btn-primary">Ajukan Surat Sekarang</button>
+            </form>
+          </div>
+
+          <div class="detail-card">
+            <span class="badge" style="align-self:flex-start;">Pantau Antrean</span>
+            <h3>Daftar Pengajuan Surat Warga</h3>
+            <p class="section-sub">Cek status pengajuan surat Anda di sini secara real-time (NIK &amp; nomor WA dirahasiakan demi keamanan data warga).</p>
+            <div id="suratPublicList" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aspirasi">
       <div class="container">
         <div class="section-header-center" style="margin-bottom:24px;">
           <span class="badge">Transparansi Warga</span>
@@ -130,7 +322,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section-blush">
       <div class="container">
         <div class="section-header-center" style="margin-bottom:28px;">
           <h2>Peta Desa Panancangan</h2>
@@ -151,9 +343,19 @@
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner">
-      <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
-      <span>Portal Resmi Informasi Masyarakat • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+    <div class="container">
+      <div class="footer-logos" aria-label="Logo Instansi">
+        <img src="assets/logos/logo-banten.png" alt="Logo Provinsi Banten" title="Pemerintah Provinsi Banten" />
+        <img src="assets/logos/logo-lebak.png" alt="Logo Kabupaten Lebak" title="Pemerintah Kabupaten Lebak" />
+        <span class="logo-divider" aria-hidden="true"></span>
+        <img src="assets/logos/logo-diktisaintek.png" alt="Logo Diktisaintek Berdampak" title="Kemdiktisaintek — Diktisaintek Berdampak" />
+        <img src="assets/logos/logo-untirta.png" alt="Logo Untirta" title="Universitas Sultan Ageng Tirtayasa" />
+        <img src="assets/logos/logo-kkm.png" alt="Logo KKM Untirta" title="KKM Tematik Untirta" />
+      </div>
+      <div class="footer-inner">
+        <strong>© 2026 Pemerintah Desa Panancangan, Kec. Cibadak, Kab. Lebak</strong>
+        <span>Portal Resmi Informasi Masyarakat • <a href="admin.html" style="text-decoration:underline;">Admin</a></span>
+      </div>
     </div>
   </footer>
 
